@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+*.log
+/tmp/
+# Fetched by tools/get_orders.py; redistribution terms are unchecked
+data/orders/pdf/
+.pytest_app.txt

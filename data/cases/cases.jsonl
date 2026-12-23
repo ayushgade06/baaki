@@ -1,0 +1,40 @@
+{"id": "case/20", "slip": "slip/20", "sphere": "central", "work": "watch_armed", "category": "any", "area": "B", "city": "Bhopal", "verdict": "OK", "short_by": 0}
+{"id": "case/21", "slip": "slip/21", "sphere": "central", "work": "agriculture", "category": "unskilled", "area": "C", "city": "Satara", "verdict": "SHORT", "short_by": 2304}
+{"id": "case/22", "slip": "slip/22", "sphere": "central", "work": "construction", "category": "highly_skilled", "area": "A", "city": "Nagpur", "verdict": "SHORT", "short_by": 990}
+{"id": "case/23", "slip": "slip/23", "sphere": "central", "work": "agriculture", "category": "unskilled", "area": "B", "city": "Surat", "verdict": "SHORT", "short_by": 3900}
+{"id": "case/24", "slip": "slip/24", "sphere": "central", "work": "agriculture", "category": "highly_skilled", "area": "A", "city": "Pune", "verdict": "SHORT", "short_by": 6600}
+{"id": "case/25", "slip": "slip/25", "sphere": "central", "work": "construction", "category": "unskilled", "area": "C", "city": "Alwar", "verdict": "OK", "short_by": 0}
+{"id": "case/26", "slip": "slip/26", "sphere": null, "work": "sweeping", "category": "any", "area": "B", "city": "Jaipur", "verdict": "CANNOT_TELL", "short_by": 0, "reason": "SPHERE_UNKNOWN"}
+{"id": "case/27", "slip": "slip/27", "sphere": "central", "work": "mines", "category": "skilled", "area": "below", "city": null, "verdict": "OK", "short_by": 0}
+{"id": "case/28", "slip": "slip/28", "sphere": null, "work": "agriculture", "category": "unskilled", "area": "A", "city": "Pune", "verdict": "CANNOT_TELL", "short_by": 0, "reason": "SPHERE_UNKNOWN"}
+{"id": "case/29", "slip": "slip/29", "sphere": "central", "work": "construction", "category": null, "area": "B", "city": "Bhopal", "verdict": "CANNOT_TELL", "short_by": 0, "reason": "CATEGORY_UNKNOWN"}
+{"id": "case/30", "slip": "slip/30", "sphere": "central", "work": "construction", "category": "skilled", "area": "C", "city": "Alwar", "verdict": "OK", "short_by": 0}
+{"id": "case/31", "slip": "slip/31", "sphere": "central", "work": "mines", "category": "highly_skilled", "area": "above", "city": null, "verdict": "SHORT", "short_by": 6864}
+{"id": "case/32", "slip": "slip/32", "sphere": "central", "work": "agriculture", "category": "highly_skilled", "area": "C", "city": "Hosur", "verdict": "OK", "short_by": 0}
+{"id": "case/33", "slip": "slip/33", "sphere": "central", "work": "mines", "category": "highly_skilled", "area": "below", "city": null, "verdict": "SHORT", "short_by": 2730}
+{"id": "case/34", "slip": "slip/34", "sphere": "central", "work": "agriculture", "category": "skilled", "area": "A", "city": "Nagpur", "verdict": "SHORT", "short_by": 5460}
+{"id": "case/35", "slip": "slip/35", "sphere": "central", "work": "agriculture", "category": "unskilled", "area": "A", "city": "Delhi", "verdict": "OK", "short_by": 0}
+{"id": "case/36", "slip": "slip/36", "sphere": "central", "work": "mines", "category": "skilled", "area": "below", "city": null, "verdict": "OK", "short_by": 0}
+{"id": "case/37", "slip": "slip/37", "sphere": "central", "work": "agriculture", "category": "unskilled", "area": "A", "city": "Nagpur", "verdict": "CANNOT_TELL", "short_by": 0, "reason": "NO_ORDER_FOR_PERIOD"}
+{"id": "case/38", "slip": "slip/38", "sphere": "central", "work": "construction", "category": "unskilled", "area": "A", "city": "Pune", "verdict": "OK", "short_by": 0}
+{"id": "case/39", "slip": "slip/39", "sphere": "central", "work": "sweeping", "category": "any", "area": "A", "city": "Pune", "verdict": "OK", "short_by": 0}
+{"id": "case/40", "slip": "slip/40", "sphere": "central", "work": "construction", "category": "semi_skilled", "area": "A", "city": "Delhi", "verdict": "SHORT", "short_by": 360}
+{"id": "case/41", "slip": "slip/41", "sphere": "central", "work": "agriculture", "category": "skilled", "area": "A", "city": "Nagpur", "verdict": "SHORT", "short_by": 5460}
+{"id": "case/42", "slip": "slip/42", "sphere": "central", "work": "watch_armed", "category": "any", "area": "C", "city": "Satara", "verdict": "OK", "short_by": 0}
+{"id": "case/43", "slip": "slip/43", "sphere": "central", "work": "construction", "category": "skilled", "area": "C", "city": "Satara", "verdict": "CANNOT_TELL", "short_by": 0, "reason": "NO_ORDER_FOR_PERIOD"}
+{"id": "case/44", "slip": "slip/44", "sphere": "central", "work": "agriculture", "category": "semi_skilled", "area": "C", "city": "Satara", "verdict": "SHORT", "short_by": 5280}
+{"id": "case/45", "slip": "slip/45", "sphere": "central", "work": "mines", "category": "skilled", "area": "below", "city": null, "verdict": "OK", "short_by": 0}
+{"id": "case/46", "slip": "slip/46", "sphere": "central", "work": "watch_armed", "category": "any", "area": "B", "city": "Indore", "verdict": "SHORT", "short_by": 6864}
+{"id": "case/47", "slip": "slip/47", "sphere": "central", "work": "loading", "category": "any", "area": "B", "city": "Surat", "verdict": "CANNOT_TELL", "short_by": 0, "reason": "PAID_DAYS_MISSING"}
+{"id": "case/48", "slip": "slip/48", "sphere": "central", "work": "agriculture", "category": "unskilled", "area": "B", "city": "Surat", "verdict": "OK", "short_by": 0}
+{"id": "case/49", "slip": "slip/49", "sphere": "central", "work": "loading", "category": "any", "area": "C", "city": "Hosur", "verdict": "SHORT", "short_by": 2754}
+{"id": "case/50", "slip": "slip/50", "sphere": "central", "work": "construction", "category": "unskilled", "area": "C", "city": "Alwar", "verdict": "SHORT", "short_by": 3432}
+{"id": "case/51", "slip": "slip/51", "sphere": "central", "work": "agriculture", "category": "semi_skilled", "area": "C", "city": "Hosur", "verdict": "SHORT", "short_by": 3432}
+{"id": "case/52", "slip": "slip/52", "sphere": "central", "work": "mines", "category": "highly_skilled", "area": "above", "city": null, "verdict": "SHORT", "short_by": 1170}
+{"id": "case/53", "slip": "slip/53", "sphere": "central", "work": "agriculture", "category": "highly_skilled", "area": "C", "city": "Satara", "verdict": "SHORT", "short_by": 1080}
+{"id": "case/54", "slip": "slip/54", "sphere": "central", "work": "stone_mines", "category": "stacking_rejected_stones", "area": "any", "city": null, "verdict": "CANNOT_TELL", "short_by": 0, "reason": "PIECE_RATE"}
+{"id": "case/55", "slip": "slip/55", "sphere": "central", "work": "mines", "category": "skilled", "area": "above", "city": null, "verdict": "SHORT", "short_by": 1494}
+{"id": "case/56", "slip": "slip/56", "sphere": "central", "work": "agriculture", "category": "skilled", "area": "C", "city": "Hosur", "verdict": "CANNOT_TELL", "short_by": 0, "reason": "PAID_DAYS_MISSING"}
+{"id": "case/57", "slip": "slip/57", "sphere": "central", "work": "agriculture", "category": "semi_skilled", "area": "B", "city": "Indore", "verdict": "SHORT", "short_by": 468}
+{"id": "case/58", "slip": "slip/58", "sphere": "central", "work": "watch_unarmed", "category": "any", "area": "A", "city": "Pune", "verdict": "CANNOT_TELL", "short_by": 0, "reason": "NO_ORDER_FOR_PERIOD"}
+{"id": "case/59", "slip": "slip/59", "sphere": "central", "work": "stone_mines", "category": "rock", "area": "any", "city": null, "verdict": "CANNOT_TELL", "short_by": 0, "reason": "PIECE_RATE"}
