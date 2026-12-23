@@ -1,0 +1,7 @@
+{% macro inr(n) %}₹{{ "{:,}".format(n|int) if n|int < 100000 else "{},{:02d},{:03d}".format((n|int)//100000, (n|int)//1000%100, (n|int)%1000) }}{% endmacro %}
+{% set k = r.rate %}
+<div lang="{{ lang }}"><p>{{ t.l_date }}</p><p>{{ t.l_to }}</p><p>{{ t.l_from }}</p>
+<p><strong>{{ t.l_subject.replace("{m}", when(r.period, lang)) }}</strong></p>
+<p>{{ t.l_body.replace("{m}", when(r.period, lang)).replace("{d}", c.fields.paid_days|string).replace("{p}", inr(r.paid)|string).replace("{n}", k.order.number or "").replace("{o}", k.order.title).replace("{e}", when(k.order.effective_from, lang)).replace("{b}", k.basic|string).replace("{a}", k.allowance|string).replace("{t}", k.total|string).replace("{g}", k.page|string).replace("{u}", inr(r.due)|string) }}</p>
+<p>{{ t.l_law }}</p><p>{{ t.l_ask.replace("{s}", inr(r.short_by)|string) }}</p><p>{{ t.l_sign }}</p>
+<p class="soft" style="font-size:.9rem;word-break:break-word">{{ k.order.source_url }}</p></div>

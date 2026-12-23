@@ -1,0 +1,254 @@
+"""Score recorded Patram readings against the hand labels. CPU only, no network.
+
+  python evaluate.py --split dev            look at development data as often as you like
+  python evaluate.py --fit                  learn digit confusions from development orders -> data/confusion.json
+  python evaluate.py --split test --write   the reported run -> RESULTS.md and results/results.json
+
+It never fills a gap: without recorded readings it stops and writes nothing."""
+from __future__ import annotations
+import argparse, json, pathlib, random, re, shutil, subprocess, sys, tempfile
+from collections import Counter, defaultdict
+from decimal import Decimal as D
+
+from baaki import decoder as d, engine, orders as o, patram, payslip, pipeline
+from baaki.digits import SUM_RE, ascii_digits, money
+
+ROOT = pathlib.Path(__file__).parent
+RUNS = {"dev": {"central-2025-10": [(1, 8), (9, 18)], "maharashtra-2025-01": [(4, 5)]},
+        "test": {"central-2026-10": [(1, 15), (16, 30)], "central-2026-04": [(1, 15)], "maharashtra-2025-01": [(6, 8)]}}
+STAGES = [("As read, no checks", None), ("Keep only sums that add up", set()), ("Plus allowance table and industry group", {"C2", "C3"}),
+          ("Plus the rate printed elsewhere (full)", {"C2", "C3", "C4"})]
+load = lambda p: [json.loads(x) for x in open(ROOT / p, encoding="utf-8")]
+
+
+def labels(order: str) -> list[dict]:
+    return [r for r in load("data/labels/maharashtra.jsonl" if order.startswith("maha") else "data/labels/central.jsonl") if r["order"] == order]
+
+
+def cells_of(order, runs, suffix="", dtype="bf16", rows=True):
+    f = pipeline.maharashtra_cells if order.startswith("maha") else pipeline.central_cells
+    return [x for a, b in runs for x in f(order, range(a, b + 1), pipeline.geometry(), suffix, dtype, rows)[0]]
+
+
+def outcomes(order, runs, use, suffix="", dtype="bf16", rows=True, tau=.5, pages=None, together=True) -> list[dict]:
+    """One outcome for every labelled cell: right, wrong, refused or missed. Nothing is left out."""
+    printed = cells_of(order, runs, suffix, dtype, rows)
+    if use is None:
+        got = [d.Decision(x.cell.key, "AS_READ", d._as_int(x.cell.reads[0]), x.cell.reads[0]) for x in printed]
+    else:
+        got = d.decode([x.cell for x in printed], pipeline.costs(), tau, use)
+    by = defaultdict(list)
+    for x, dec in zip(printed, got):
+        by[x.page, x.key].append((x, dec))
+    out = []
+    for r in labels(order):
+        if not any(a <= r["page"] <= b for a, b in runs) or (pages and r["page"] not in pages):
+            continue
+        true = (r["basic"], r["allowance"], r["total"])
+        hit = by.pop((r["page"], (r["work"], r["category"], r["area"])), None)
+        x, dec = hit[0] if hit else (None, None)
+        res = "missed" if dec is None else "refused" if dec.value is None else "right" if tuple(dec.value) == true else "wrong"
+        out.append(dict(order=order, page=r["page"], key=f"{r['work']} {r['category']} {r['area']}", true=true, result=res, value=dec and dec.value, status=dec and dec.status,
+                        read=x and x.cell.reads[0], evidence=dec and dec.evidence, reason=dec.reason if dec else "the row was not found in the reading", unit=r["unit"]))
+    return out
+
+
+def rates(rows):
+    n = Counter(r["result"] for r in rows)
+    used = n["right"] + n["wrong"]
+    return n, used, (n["wrong"] / used if used else 0.0), (used / len(rows) if rows else 0.0)
+
+
+def interval(rows, stat, reps=2000):
+    """95% interval, resampling whole pages because errors on one page are not independent."""
+    pages = defaultdict(list)
+    for r in rows:
+        pages[r["order"], r["page"]].append(r)
+    p, rng = list(pages.values()), random.Random(0)
+    v = sorted(stat([r for g in rng.choices(p, k=len(p)) for r in g]) for _ in range(reps))
+    return v[int(.025 * reps)], v[int(.975 * reps) - 1]
+
+
+pct = lambda x: f"{100 * x:.1f}%"
+
+
+def line(name, rows, ci=True):
+    n, used, wrong, cover = rates(rows)
+    span = "{} to {}".format(*map(pct, interval(rows, lambda r: rates(r)[2]))) if ci else ""
+    if ci and not n["wrong"] and used:
+        span = f"0% to {pct(min(1, 3 / used))} (rule of three)"        # a bootstrap of zero errors is always zero
+    return [name, len(rows), n["right"], n["wrong"], n["refused"] + n["missed"], pct(wrong), *([span] if ci else []), pct(cover)]
+
+
+def sums_in(text: str) -> Counter:
+    return Counter(tuple(int(x) for x in m) for m in SUM_RE.findall(ascii_digits(text)))
+
+
+def baseline(order, pages, text_of) -> list | None:
+    """A page of plain text has no cells, so it is scored kindly: is each true sum anywhere on its page?"""
+    found = total = extra = 0
+    for p in pages:
+        true = Counter((r["basic"], r["allowance"], r["total"]) for r in labels(order) if r["page"] == p)
+        if not true:
+            continue
+        text = text_of(p)
+        if text is None:
+            return None
+        got = sums_in(text)
+        found += sum((true & got).values())
+        extra += sum((got - true).values())
+        total += sum(true.values())
+    return [total, found, extra, pct(found / total)]
+
+
+def plain(order):
+    def f(p):
+        r = patram.recorded().get((f"{order}/p{p}/raw", "PLAIN", "bf16"))
+        return r and r["text"]
+    return f
+
+
+def pdf_text(order):
+    import pymupdf
+    doc = pymupdf.open(ROOT / f"data/orders/pdf/{order}.pdf")
+    return lambda p: doc[p - 1].get_text()
+
+
+def tesseract(order):
+    import cv2
+    def f(p):
+        with tempfile.TemporaryDirectory() as t:
+            cv2.imwrite(f"{t}/p.png", o.render(str(ROOT / f"data/orders/pdf/{order}.pdf"), p)[:, :, ::-1])
+            return subprocess.run(["tesseract", f"{t}/p.png", "-", "--psm", "6"], capture_output=True, text=True, encoding="utf-8", timeout=120).stdout
+    return f if shutil.which("tesseract") else None
+
+
+def slip_rows(split, dtype="bf16"):
+    out, reads = [], {}
+    for s in load("data/payslips/slips.jsonl"):
+        if s["split"] != split or (s["id"], "SLIP_JSON", dtype) not in patram.recorded():
+            continue
+        r = reads[s["id"]] = payslip.read(None, s["id"], dtype)
+        for k in ("paid_days", "basic", "da", "overtime_hours", "overtime_pay", "gross", "total_deductions", "net"):
+            true, got = None if s[k] is None else D(str(s[k])), money(r.values.get(k))
+            sure = bool(r.confident.get(k))
+            out.append(dict(order=s["id"], page=0, key=f"{s['id']} {k}", true=(s[k],), read=(r.values.get(k),), value=(r.values.get(k),), photo=s["photo"],
+                            result="refused" if not sure else "right" if true == got else "wrong", evidence=None, reason="the two reads or the slip's sums disagree"))
+    return out, reads
+
+
+NEEDED = ("paid_days", "basic", "da", "retaining_allowance", "overtime_hours", "overtime_pay")
+
+
+def cases(reads) -> list[dict]:
+    """Photo to verdict with nobody correcting the reading. A doubtful field gives CANNOT_TELL, as the app asks for it."""
+    from baaki import app
+    out = []
+    for c in load("data/cases/cases.jsonl"):
+        r = reads.get(c["slip"])
+        if not r:
+            continue
+        v = {k: r.values.get(k) for k in NEEDED}
+        others = [money(x["amount"]) for x in r.values.get("other_earnings") or []]
+        sure = all(r.confident.get(k) for k in NEEDED) and None not in others
+        if sure:
+            f = {k: str(money(x)) for k, x in v.items() if x is not None} | dict(other_earnings=str(sum(others, D(0))))
+            got = app.run_check(app.Check(fields=f, period=r.values.get("wage_period") or "", sphere=c["sphere"] or "unknown", work=c["work"], category=c["category"], area=c["area"]))
+        else:
+            got = dict(verdict=engine.CANNOT_TELL, short_by=0)
+        out.append(dict(id=c["id"], want=c["verdict"], got=got["verdict"], ok=(got["verdict"], got["short_by"]) == (c["verdict"], c["short_by"]), asked=not sure,
+                        want_by=c["short_by"], got_by=got["short_by"], false_accusation=got["verdict"] == "SHORT" and got["short_by"] > c["short_by"]))
+    return out
+
+
+def fit():
+    pairs = []
+    for order, runs in RUNS["dev"].items():
+        printed = {(x.page, x.key): x for x in cells_of(order, runs)}
+        for r in labels(order):
+            x = printed.get((r["page"], (r["work"], r["category"], r["area"])))
+            for read in x.cell.reads if x else []:
+                pairs += [(str(t), g) for t, g in zip((r["basic"], r["allowance"], r["total"]), read) if g and g.isdigit()]
+    if not pairs:
+        sys.exit("No development readings recorded, so there is nothing to learn from.")
+    (ROOT / "data/confusion.json").write_text(json.dumps(pairs))
+    print(len(pairs), "numbers,", sum(a != b for a, b in pairs), "misread; written to data/confusion.json")
+
+
+def table(title, columns, rows, note=""):
+    return dict(title=title, columns=columns, rows=[[str(c) for c in r] for r in rows], note=note)
+
+
+COLS = ["", "Cells", "Right", "Wrong", "Refused", "Wrong among used", "95% interval", "Cells used"]
+
+
+def evaluate(split: str) -> dict:
+    runs = {k: v for k, v in RUNS[split].items() if any((f"{k}/p{p}", "ORDER_TABLE", "bf16") in patram.recorded() for a, b in v for p in range(a, b + 1))}
+    if not runs:
+        sys.exit(f"No Patram readings for the {split} split in results/raw/, so there is nothing to score.")
+    missing = [k for k in RUNS[split] if k not in runs]
+    tables, full = [], {k: outcomes(k, v, STAGES[-1][1]) for k, v in runs.items()}
+    central = [k for k in runs if k.startswith("central")]
+    tables.append(table("Printed rates, by order", COLS, [line(k, r) for k, r in full.items()], "Refused includes rows the reading missed. Refused rates are never used in a verdict."))
+    tables.append(table("What each check adds, central orders", COLS, [line(name, [x for k in central for x in outcomes(k, runs[k], use)]) for name, use in STAGES]))
+    rows = []
+    for k in central:
+        pages = sorted({r["page"] for r in labels(k)})
+        for name, f in (("Text already inside the PDF", pdf_text(k)), ("Tesseract", tesseract(k)), ("Patram, plain request", plain(k))):
+            b = baseline(k, pages, f) if f else None
+            rows.append([f"{name}, {k}", *(b or ["not run"] * 4)])
+        n = rates(full[k])[0]
+        rows.append([f"Baaki, {k}", len(full[k]), n["right"], n["wrong"], pct(n["right"] / len(full[k]))])
+    tables.append(table("Against simpler ways to read the order", ["", "Printed sums", "Found", "Not on the page", "Found, share"], rows, "The first three only have to print the right sum somewhere on the page. Baaki must also put it in the right row."))
+    stress = [(k, [x for x in outcomes("central-2026-10", RUNS["test"]["central-2026-10"], STAGES[-1][1], "~" + k, pages=STRESS)])
+              for k in ("blur", "lowres", "photocopy", "skew") if split == "test" and any(i[0].endswith("~" + k) for i in patram.recorded())]
+    if stress:
+        tables.append(table("Damaged copies of the October 2026 order", COLS, [line(k, r) for k, r in stress], "The damage is simulated."))
+    quant = [(q, [x for k in central for x in outcomes(k, runs[k], STAGES[-1][1], dtype=q)]) for q in ("int8", "nf4") if any(i[2] == q for i in patram.recorded())]
+    if quant:
+        tables.append(table("Smaller versions of the model", COLS, [line("bf16", [x for k in central for x in full[k]])] + [line(q, r) for q, r in quant]))
+    srows, reads = slip_rows(split)
+    if srows:
+        tables.append(table("Payslip fields", COLS, [line("Clean scans", [r for r in srows if not r["photo"]]), line("Simulated phone photos", [r for r in srows if r["photo"]])],
+                            "All slips are made up. Refused fields are shown empty and the person is asked."))
+        ids = json.dumps([[r.values for r in reads.values()]])
+        tables.append(table("Identity values that got through", ["", "Count"], [["Names, account and UAN numbers in the output", len(re.findall(r"Kamgar|SAMPLE-", ids))]]))
+    cs = cases(reads) if split == "test" and reads and pipeline.DB.exists() else []
+    if cs:
+        tables.append(table("Photo to verdict, nobody correcting the reading", ["", "Count"], [["Cases", len(cs)], ["Verdict and amount both right", sum(c["ok"] for c in cs)],
+                      ["Asked the person to confirm a value", sum(c["asked"] for c in cs)], ["Claimed more than is owed", sum(c["false_accusation"] for c in cs)]]))
+    bench = [json.loads(f.read_text()) for f in sorted((ROOT / "results/raw").glob("bench-*.json"))]
+    if bench:
+        tables.append(table("Speed and memory", ["", "GPU", "Peak GB", "Read", "Median s", "95th percentile s"],
+                            [[b["dtype"], ", ".join(b["gpus"]), " + ".join(map(str, b["peak_gb"])), k, v["median"], v["p95"]] for b in bench for k, v in b["seconds"].items()]))
+    bad = [r for k in full for r in full[k] if r["result"] != "right"] + [x for _, r in stress for x in r if x["result"] == "wrong"] + [r for r in srows if r["result"] != "right"]
+    bad.sort(key=lambda r: r["result"] != "wrong")
+    tables.append(table("Failures, worst first", ["Where", "Printed", "Read as", "Outcome", "Why"], [[f"{r['order']} p{r['page']}, {r['key']}" if r["page"] else r["key"], *(" ".join(map(str, r[k] or ["nothing"])) for k in ("true", "read")),
+                        r["result"], r["reason"] or "passed every check but is wrong"] for r in bad[:15]], f"{len(bad)} in total."))
+    n = Counter(x["result"] for k in central for x in full[k])
+    summary = f"{sum(n.values())} printed rates in central orders: {n['right']} right, {n['wrong']} wrong, {n['refused'] + n['missed']} refused." + (f" Not read yet: {', '.join(missing)}." if missing else "")
+    return dict(split=split, model="bharatgenai/Patram1.5-7B", summary=summary, tables=tables, wrong=n["wrong"])
+
+
+STRESS = {1, 3, 5, 9, 11, 12, 13, 16, 19, 20, 24, 26, 27, 28}
+
+
+def markdown(r: dict) -> str:
+    out = ["# Results", "", f"Split: {r['split']}. Model: {r['model']}. Rebuild with `uv run python evaluate.py --split {r['split']} --write`.", "", r["summary"], ""]
+    for t in r["tables"]:
+        out += [f"## {t['title']}", "", "| " + " | ".join(t["columns"]) + " |", "|" + "---|" * len(t["columns"]), *("| " + " | ".join(c.replace("|", "/") for c in x) + " |" for x in t["rows"]), "", t["note"], ""]
+    return "\n".join(out)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--split", choices=["dev", "test"], default="dev"); ap.add_argument("--fit", action="store_true"); ap.add_argument("--write", action="store_true")
+    a = ap.parse_args()
+    if a.fit:
+        sys.exit(fit())
+    r = evaluate(a.split)
+    print(markdown(r).encode(sys.stdout.encoding or "utf-8", "replace").decode(sys.stdout.encoding or "utf-8"))
+    if a.write:
+        (ROOT / "RESULTS.md").write_text(markdown(r), encoding="utf-8")
+        (ROOT / "results").mkdir(exist_ok=True)
+        (ROOT / "results/results.json").write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")

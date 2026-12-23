@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baaki: your payslip, checked against the law</title>
+<meta name="description" content="Photograph a wage slip and see what is still owed, with the government order that proves it.">
+<link rel="icon" href="/static/icon.svg"><link rel="preload" href="/static/fonts/mukta-latin-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body data-live="{{ 1 if live else 0 }}">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="3" seed="11"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -4 3.55" result="w"/><feComposite in="d" in2="w" operator="in"/></filter></svg>
+<a class="skip" href="#main" data-t="skip"></a>
+<header class="top">
+  <a class="mark" href="#start" lang="hi" aria-label="Baaki, start page">बाकी</a>
+  <nav aria-label="Main"><a href="#photo" data-t="nav_check"></a><a href="#break" data-t="nav_break"></a><a href="#order" data-t="nav_order"></a><a href="#measured" data-t="nav_measured"></a></nav>
+  <div class="langs" role="group" data-ta="lang"><button data-lang="en" lang="en">English</button><button data-lang="hi" lang="hi">हिन्दी</button><button data-lang="mr" lang="mr">मराठी</button></div>
+</header>
+<main id="main" tabindex="-1">
+
+<section data-screen="start" class="two">
+  <div class="stack"><h1 data-t="tagline"></h1><p data-t="intro"></p>
+    <div class="row" style="margin-top:1.75rem"><a class="btn main" href="#photo" data-t="start"></a><button class="btn" data-sample="demo" data-t="start_sample"></button></div>
+    <p class="soft" data-t="privacy"></p></div>
+  <figure class="slip"><img src="/samples/demo.jpg" alt="" width="952" height="1088"><span id="home-stamp" class="stamp land" hidden></span><figcaption data-t="synthetic"></figcaption></figure>
+</section>
+
+<section data-screen="photo" class="two" hidden>
+  <div class="stack"><h2 data-t="photo_h"></h2><p data-t="photo_p"></p>
+    <p id="offline" class="flag" data-t="offline" hidden></p>
+    <label class="drop"><input id="file" class="vh" type="file" accept="image/jpeg,image/png,application/pdf" ><b data-t="choose"></b><span class="soft" data-t="drop"></span></label>
+    <button class="btn plain" id="typed" data-t="type_in"></button>
+    <p class="soft" data-t="privacy"></p></div>
+  <div class="stack"><h3 data-t="samples_h"></h3><div class="samples" id="samples"></div><p class="soft" data-t="synthetic"></p></div>
+</section>
+
+<section data-screen="wait" class="two" hidden><figure class="slip" id="wait-slip"><img alt=""></figure><div class="stack"><h2 id="stage" class="busy" role="status"></h2><p class="soft" id="stage-more"></p><p class="soft" data-t="privacy"></p></div></section>
+
+<section data-screen="confirm" class="two" hidden>
+  <figure class="slip" id="shown"><img alt=""></figure>
+  <form id="fields" class="stack" novalidate><h2 id="confirm-h"></h2><p id="confirm-p" data-t="confirm_p"></p><p id="sums"></p><div class="fields" id="inputs"></div><p class="err" id="field-err" role="alert"></p>
+    <div class="row"><button class="btn main" data-t="next"></button><a class="btn plain" href="#photo" data-t="back"></a></div></form>
+</section>
+
+<section data-screen="questions" hidden>
+  <form id="questions" class="stack" novalidate style="max-width:760px"><h2 data-t="q_h"></h2><p data-t="q_p"></p><div id="qs"></div><p class="err" id="q-err" role="alert"></p>
+    <div class="row"><button class="btn main" data-t="see"></button><a class="btn plain" href="#confirm" data-t="back"></a></div></form>
+</section>
+
+<section data-screen="result" class="two" hidden>
+  <div class="stack" id="verdict" aria-live="polite"></div>
+  <figure class="slip" id="result-slip"></figure>
+</section>
+
+<section data-screen="law" hidden><div class="stack" id="law"></div></section>
+<section data-screen="letter" class="two wide-r" hidden>
+  <div class="stack noprint"><h2 data-t="letter_h"></h2><p data-t="letter_p"></p><div class="row"><button class="btn main" id="print" data-t="print"></button><a class="btn plain" href="#result" data-t="back"></a></div>
+    <h3 data-t="next_h" style="margin-top:2rem"></h3><ol style="padding-left:1.3rem"><li data-t="n1"></li><li data-t="n2"></li><li data-t="n3"></li></ol><p class="soft" data-t="not_advice"></p></div>
+  <article class="letter" id="letter"></article>
+</section>
+
+<section data-screen="break" hidden><div class="stack"><h2 data-t="b_h"></h2><p data-t="b_p"></p>
+  <label style="display:block;max-width:760px"><span data-t="b_rate"></span><select id="b-rate"></select></label>
+  <p class="soft" data-t="b_tap"></p><div class="digits" id="digits"></div>
+  <div class="row"><label class="row" style="min-height:48px;gap:.6rem;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" id="b-use" checked style="width:1.3rem;height:1.3rem;accent-color:var(--carbon)"><span data-t="b_use"></span></label><button class="btn" id="b-reset" data-t="b_reset"></button></div>
+  <div id="b-out" class="stack" aria-live="polite"></div></div></section>
+
+<section data-screen="order" hidden><div class="stack"><h2 data-t="o_h"></h2><p data-t="o_p"></p><p class="flag" data-t="offline" data-offline hidden></p>
+  <label class="drop" style="max-width:760px"><input id="order-file" class="vh" type="file" accept="image/jpeg,image/png,application/pdf"><b data-t="choose"></b><span class="soft" data-t="drop"></span></label><div id="order-out" aria-live="polite"></div></div></section>
+
+<section data-screen="measured" hidden><div class="stack"><h2 data-t="m_h"></h2>
+{% if results %}<p>{{ results.summary }}</p>{% for t in results.tables %}<div class="scroll"><table class="data"><caption>{{ t.title }}</caption><thead><tr>{% for c in t.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead><tbody>{% for r in t.rows %}<tr>{% for c in r %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% if t.note %}<p class="soft">{{ t.note }}</p>{% endif %}{% endfor %}
+{% else %}<p data-t="m_none"></p>{% endif %}</div></section>
+
+<section data-screen="error" hidden><div class="stack"><h2 data-t="err_h"></h2><p id="err" role="alert"></p><div class="row"><a class="btn main" href="#photo" data-t="retry"></a><button class="btn" id="typed2" data-t="type_in"></button></div></div></section>
+</main>
+<footer><p data-t="not_advice"></p></footer>
+</body></html>
