@@ -16,7 +16,7 @@ def fetch():
 
 
 image = (modal.Image.debian_slim(python_version="3.12")
-         .uv_pip_install("torch==2.10.0", "transformers==4.57.6", "accelerate", "fastapi", "httpx", "jinja2", "numpy", "opencv-python-headless", "pillow", "pymupdf", "python-multipart")
+         .uv_pip_install("torch==2.10.0", "torchvision", "transformers==4.57.6", "accelerate", "einops", "fastapi", "httpx", "jinja2", "numpy", "opencv-python-headless", "pillow", "pymupdf", "python-multipart")
          .run_function(fetch, secrets=[SECRET], timeout=3600)
          .env({"BAAKI_BACKEND": "transformers"})
          .add_local_dir("baaki", "/app/baaki")

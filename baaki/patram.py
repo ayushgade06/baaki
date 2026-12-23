@@ -122,9 +122,9 @@ def _transformers(img, prompt) -> str:
     import torch
     from PIL import Image
     model, proc = load()
-    msg = [{"role": "user", "content": [{"type": "text", "text": PROMPTS[prompt]}, {"type": "image", "image": Image.fromarray(img)}]}]
-    x = proc.apply_chat_template(msg, tokenize=True, add_generation_prompt=True, return_tensors="pt", return_dict=True)
-    x = {k: (v.to(model.device, torch.bfloat16) if v.is_floating_point() else v.to(model.device)) for k, v in x.items() if hasattr(v, "to")}
+    msg = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": PROMPTS[prompt]}]}]
+    chat = proc.tokenizer.apply_chat_template(msg, tokenize=False, add_generation_prompt=True)
+    x = proc(text=chat, images=[Image.fromarray(img)], return_tensors="pt").to(model.device)
     with torch.inference_mode():
         y = model.generate(**x, max_new_tokens=MAX_TOKENS[prompt], do_sample=False)
-    return proc.tokenizer.decode(y[0, x["input_ids"].shape[1]:], skip_special_tokens=True).strip()
+    return proc.post_process_image_text_to_text(y[:, x["input_ids"].shape[1]:])[0].strip()

@@ -30,13 +30,14 @@ print("loaded in", round(time.time() - T0), "s; memory GB", [round(torch.cuda.me
 
 
 def ask(img, text, n):
-    msg = [{"role": "user", "content": [{"type": "text", "text": text}, {"type": "image", "image": img}]}]
-    x = proc.apply_chat_template(msg, tokenize=True, add_generation_prompt=True, return_tensors="pt", return_dict=True)
-    x = {k: (v.to(model.device, torch.bfloat16) if v.is_floating_point() else v.to(model.device)) for k, v in x.items() if hasattr(v, "to")}
+    # Same calls as examples/hf_examples.py in the model repository: image first, then the request.
+    msg = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": text}]}]
+    chat = proc.tokenizer.apply_chat_template(msg, tokenize=False, add_generation_prompt=True)
+    x = proc(text=chat, images=[img], return_tensors="pt").to(model.device)
     with torch.inference_mode():
         y = model.generate(**x, max_new_tokens=n, do_sample=False)
     new = y[0, x["input_ids"].shape[1]:]
-    return proc.tokenizer.decode(new, skip_special_tokens=True).strip(), len(new)
+    return proc.post_process_image_text_to_text(new[None])[0].strip(), len(new)
 
 
 out = pathlib.Path(a.out) / f"readings-{a.dtype}.jsonl"

@@ -28,5 +28,4 @@ Last updated 23 December 2026.
 ## Known issues
 
 - Stone-mine pages have no ruled tables, so they get no row reads. They are paid by the piece and never used in a verdict.
-- The message layout sent to the model is a guess until the gated example can be opened. The notebook prints that example first.
 - Tesseract is not installed here, so that baseline will say "not run" unless it is installed.
