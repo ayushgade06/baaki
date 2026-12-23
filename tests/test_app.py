@@ -123,3 +123,11 @@ def test_all_languages_have_every_key():
 def test_periods(s, want):
     d = A.parse_period(s)
     assert (d and d.isoformat()) == want
+
+
+def test_fresh_clone_says_that_no_order_was_read(monkeypatch, tmp_path):
+    monkeypatch.setattr(A, "DB", tmp_path / "none.sqlite")
+    w = TestClient(A.app)
+    assert 'data-orders="0"' in w.get("/").text and w.get("/healthz").json()["ok"] is False
+    r = w.post("/api/check", json=GUARD)
+    assert r.status_code == 503 and r.json()["error"]["code"] == "NO_ORDERS"

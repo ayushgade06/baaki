@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/static/style.css">
 <script src="/static/app.js" defer></script>
 </head>
-<body data-live="{{ 1 if live else 0 }}">
+<body data-live="{{ 1 if live else 0 }}" data-orders="{{ 1 if orders else 0 }}">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="3" seed="11"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -4 3.55" result="w"/><feComposite in="d" in2="w" operator="in"/></filter></svg>
 <a class="skip" href="#main" data-t="skip"></a>
 <header class="top">
@@ -27,7 +27,7 @@
 
 <section data-screen="photo" class="two" hidden>
   <div class="stack"><h2 data-t="photo_h"></h2><p data-t="photo_p"></p>
-    <p id="offline" class="flag" data-t="offline" hidden></p>
+    <p class="flag" data-t="offline" data-offline hidden></p>
     <label class="drop"><input id="file" class="vh" type="file" accept="image/jpeg,image/png,application/pdf" ><b data-t="choose"></b><span class="soft" data-t="drop"></span></label>
     <button class="btn plain" id="typed" data-t="type_in"></button>
     <p class="soft" data-t="privacy"></p></div>

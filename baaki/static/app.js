@@ -45,8 +45,9 @@ function translate() {
   $$("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
   $$("[data-ta]").forEach(e => e.setAttribute("aria-label", t(e.dataset.ta)));
   $$("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
-  $$("[data-offline]").forEach(e => e.hidden = live);
-  $("#offline").hidden = live;
+  // Before any order has been read, nothing can be checked at all, so say that instead.
+  const orders = document.body.dataset.orders === "1";
+  $$("[data-offline]").forEach(e => { e.hidden = live && orders; if (!orders) e.textContent = t("x_NO_ORDERS"); });
   show();
 }
 

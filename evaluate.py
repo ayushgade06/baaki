@@ -110,7 +110,10 @@ def plain(order):
 
 def pdf_text(order):
     import pymupdf
-    doc = pymupdf.open(ROOT / f"data/orders/pdf/{order}.pdf")
+    f = ROOT / f"data/orders/pdf/{order}.pdf"
+    if not f.exists():                                             # fetched by tools/get_orders.py
+        return None
+    doc = pymupdf.open(f)
     return lambda p: doc[p - 1].get_text()
 
 
@@ -120,7 +123,7 @@ def tesseract(order):
         with tempfile.TemporaryDirectory() as t:
             cv2.imwrite(f"{t}/p.png", o.render(str(ROOT / f"data/orders/pdf/{order}.pdf"), p)[:, :, ::-1])
             return subprocess.run(["tesseract", f"{t}/p.png", "-", "--psm", "6"], capture_output=True, text=True, encoding="utf-8", timeout=120).stdout
-    return f if shutil.which("tesseract") else None
+    return f if shutil.which("tesseract") and (ROOT / f"data/orders/pdf/{order}.pdf").exists() else None
 
 
 def slip_rows(split, dtype="bf16"):
@@ -241,7 +244,8 @@ def evaluate(split: str) -> dict:
             rows.append([f"{name}, {k}", *(b or ["not run"] * 4)])
         n = rates(full[k])[0]
         rows.append([f"Baaki, {k}", len(full[k]), n["right"], n["wrong"], pct(n["right"] / len(full[k]))])
-    tables.append(table("Against simpler ways to read the order", ["", "Printed sums", "Found", "Not on the page", "Found, share"], rows, "The first three only have to print the right sum somewhere on the page. Baaki must also put it in the right row."))
+    tables.append(table("Against simpler ways to read the order", ["", "Printed sums", "Found", "Not on the page", "Found, share"], rows, "The first three only have to print the right sum somewhere on the page. Baaki must also put it in the right row. "
+                        "The first needs the PDFs from tools/get_orders.py; the second also needs Tesseract installed."))
     stress = [(k, [x for x in outcomes("central-2026-10", RUNS["test"]["central-2026-10"], STAGES[-1][1], "~" + k, pages=STRESS)])
               for k in ("blur", "lowres", "photocopy", "skew") if split == "test" and any(i[0].endswith("~" + k) for i in patram.recorded())]
     if stress:

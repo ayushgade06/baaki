@@ -18,7 +18,7 @@ The hard part is trusting a number read from a scan. A single misread digit coul
 
 **Problem.** Minimum wages for central-government workplaces change twice a year. They are published as scanned tables by work, skill and city. A payslip shows what was paid, but not what was due.
 
-**Approach.** Patram reads the order page, then each ruled row twice at different sizes. A decoder uses the order's redundancy: basic + allowance = total, a separate allowance table, and the same rate printed again. In the October 2026 order the whole schedule appears in English and again in Hindi, which gives a second, independent printing. A broken sum alone never justifies a repair: changing one digit of `637 + 387 = 1024` leaves about 90 ways to make it add up again. The payslip is read in two formats and used only where both agree. The model never decides the verdict; Python does, with each legal rule tested.
+**Approach.** Patram reads the order page, then each ruled row twice at different sizes. A decoder uses the order's redundancy: basic + allowance = total, a separate allowance table, and the same rate printed again. In the October 2026 order the whole schedule appears in English and again in Hindi, which gives a second, independent printing. A broken sum alone never justifies a repair: changing one digit of `637 + 387 = 1024` leaves roughly 90 to 150 ways to make it add up again, depending on the digit. The payslip is read in two formats and used only where both agree. The model never decides the verdict; Python does, with each legal rule tested.
 
 **Results.** [pending: tables from RESULTS.md, with intervals, baselines, ablation, CORD-v2, speed, cost and quantisation]
 
@@ -47,7 +47,7 @@ The hard part is trusting a number read from a scan. A single misread digit coul
 | 0:00 | Sample slip, stamp lands | "This payslip is short by 6,864 rupees. Here is the order that says so." |
 | 0:12 | Scroll the scanned order | "The rate is on page 11 of a 30-page scan." |
 | 0:35 | Steps 2 to 5 above, on a phone | One sentence a screen |
-| 1:20 | Break a digit | "One misread digit. About ninety ways to fix the sum. The rest of the order allows only one." |
+| 1:20 | Break a digit | "One misread digit. More than ninety ways to fix the sum. The rest of the order allows only one." |
 | 1:55 | Accuracy page | [pending: say only what RESULTS.md says] |
 | 2:25 | "I am not sure" | "When a fact is missing, it says so." |
 | 2:45 | Start page | A user's words, only if they gave permission. Then the name |

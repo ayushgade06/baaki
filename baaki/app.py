@@ -371,7 +371,7 @@ def results() -> dict | None:
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
-    return pages.TemplateResponse(request, "index.html", dict(results=results(), live=patram.backend() != "cache"))
+    return pages.TemplateResponse(request, "index.html", dict(results=results(), live=patram.backend() != "cache", orders=DB.exists()))
 
 
 @app.get("/healthz")
