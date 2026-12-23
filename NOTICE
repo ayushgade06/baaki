@@ -1,0 +1,10 @@
+Baaki uses, and does not redistribute:
+  Patram 1.5 7B by BharatGen, Apache License 2.0 (bharatgenai/Patram1.5-7B)
+  CORD-v2 by NAVER Clova, CC BY 4.0 (naver-clova-ix/cord-v2), evaluation only
+
+Included:
+  Mukta typeface by Ek Type, SIL Open Font License 1.1 (baaki/static/fonts/OFL.txt)
+  Cropped tables from public central minimum wage orders (data/crops). Sources are in data/orders/manifest.json.
+
+Built with help from an AI coding assistant (Claude Code), which wrote code, drafted the Hindi and Marathi
+text, and typed the evaluation labels from page images before any model run.

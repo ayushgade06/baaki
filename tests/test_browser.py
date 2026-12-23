@@ -64,8 +64,17 @@ CHECK = """() => { const bad = [], vis = e => e.offsetParent && e.getClientRects
   return bad }"""
 
 
+def until(page, js):
+    """Polls from here: Playwright's own polling uses eval, which the app's security policy blocks."""
+    for _ in range(150):
+        if page.evaluate(js):
+            return
+        page.wait_for_timeout(100)
+    raise AssertionError("never true: " + js)
+
+
 def look(page, name):
-    page.wait_for_function("document.fonts.status === 'loaded'")
+    until(page, "document.fonts.status === 'loaded'")
     if SHOTS:
         page.screenshot(path=f"{SHOTS}/{name}.png", full_page=True)
     assert page.evaluate(CHECK) == [], name
@@ -94,7 +103,7 @@ def test_whole_journey(page, lang):
     assert "₹6,864" in page.inner_text("#verdict h1") and "₹26,624" in page.inner_text(".ledger")
     look(page, f"{lang}-5-result")
     page.click("a[href='#law']")
-    page.wait_for_function("document.querySelector('.law img')?.naturalWidth > 100")
+    until(page, "document.querySelector('.law img')?.naturalWidth > 100")
     assert "1024" in page.inner_text(".sum")
     look(page, f"{lang}-6-law")
     page.click("#law a[href='#letter']")

@@ -159,6 +159,18 @@ m_h|How we measured it|हमने कैसे मापा|आम्ही �
 m_none|The evaluation has not been run yet, so there are no numbers to show.|मूल्यांकन अभी नहीं चलाया गया है, इसलिए दिखाने को कोई संख्या नहीं है।|मूल्यमापन अजून चालवलेले नाही, म्हणून दाखवण्यासाठी आकडे नाहीत.
 err_h|That did not work|यह नहीं हो पाया|हे झाले नाही
 err_net|Could not reach Baaki. Check your connection and try again.|बाकी तक नहीं पहुँच सके। कनेक्शन जाँचें और फिर कोशिश करें।|बाकीपर्यंत पोहोचता आले नाही. जोडणी तपासा आणि पुन्हा प्रयत्न करा.
+x_NO_JOB|That check has expired. Start again.|इस जाँच का समय पूरा हो गया। फिर से शुरू करें।|या तपासणीची वेळ संपली. पुन्हा सुरू करा.
+x_TOO_LARGE|The file is larger than 10 MB. Try a photo instead of a scan.|फ़ाइल 10 MB से बड़ी है। स्कैन के बजाय फ़ोटो लें।|फाइल 10 MB पेक्षा मोठी आहे. स्कॅनऐवजी फोटो घ्या.
+x_TOO_MANY_PAGES|Send a PDF of at most 3 pages.|अधिकतम 3 पन्नों का PDF भेजें।|जास्तीत जास्त 3 पानांचा PDF पाठवा.
+x_WRONG_TYPE|This file could not be opened. Send a photo (JPG or PNG) or a PDF.|यह फ़ाइल नहीं खुली। फ़ोटो (JPG या PNG) या PDF भेजें।|ही फाइल उघडली नाही. फोटो (JPG किंवा PNG) किंवा PDF पाठवा.
+x_NOT_A_PAYSLIP|This does not look like a wage slip.|यह वेतन पर्ची नहीं लगती।|ही वेतन पावती वाटत नाही.
+x_RATE_LIMIT|That is the limit for one hour. You can still type the values in yourself.|एक घंटे की सीमा पूरी हो गई। आप मान खुद लिख सकते हैं।|एका तासाची मर्यादा संपली. तुम्ही आकडे स्वतः लिहू शकता.
+x_NO_ORDERS|No wage order has been read yet, so there is nothing to compare with.|अभी कोई वेतन आदेश नहीं पढ़ा गया है, इसलिए तुलना के लिए कुछ नहीं है।|अजून कोणताही वेतन आदेश वाचलेला नाही, म्हणून तुलना करण्यासाठी काही नाही.
+x_READER_UNAVAILABLE|The reader is not running right now. You can type the values in yourself.|रीडर अभी नहीं चल रहा है। आप मान खुद लिख सकते हैं।|वाचक सध्या चालू नाही. तुम्ही आकडे स्वतः लिहू शकता.
+x_READ_FAILED|Something went wrong while reading. Try again, or type the values in.|पढ़ते समय गड़बड़ हुई। फिर कोशिश करें, या मान लिखें।|वाचताना अडचण आली. पुन्हा प्रयत्न करा, किंवा आकडे लिहा.
+x_TOO_BLURRED|The photo is blurred. Hold still, tap to focus and try again.|फ़ोटो धुंधली है। हाथ स्थिर रखें, फ़ोकस के लिए दबाएँ और फिर कोशिश करें।|फोटो अस्पष्ट आहे. हात स्थिर ठेवा, फोकससाठी दाबा आणि पुन्हा प्रयत्न करा.
+x_TOO_DARK|The photo is too dark. Move to better light.|फ़ोटो में अँधेरा है। बेहतर रोशनी में जाएँ।|फोटो खूप काळा आहे. चांगल्या प्रकाशात जा.
+x_TOO_SMALL|The photo is too small to read. Move closer.|फ़ोटो पढ़ने के लिए बहुत छोटी है। पास जाएँ।|फोटो वाचण्यासाठी खूप लहान आहे. जवळ जा.
 retry|Try another photo|दूसरी फ़ोटो लें|दुसरा फोटो घ्या
 choose_one|Choose an answer for each question.|हर सवाल का जवाब चुनें।|प्रत्येक प्रश्नाचे उत्तर निवडा.
 skip|Skip to content|सीधे सामग्री पर जाएँ|थेट मजकुराकडे जा

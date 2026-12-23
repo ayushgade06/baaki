@@ -13,6 +13,7 @@ const blank = () => ({ image: null, values: {}, doubt: {}, sums: null, typed: fa
 let S = blank();
 const SAMPLES = [["demo", "sample_short"], ["24", "sample_24"], ["26", "sample_26"]];
 
+const problem = e => { const k = "x_" + e?.code, s = t(k); return Error(s === k ? e?.message || t("err_net") : s); };
 async function api(path, body) {
   let r;
   try {
@@ -20,7 +21,7 @@ async function api(path, body) {
   } catch { throw Error(t("err_net")); }
   if ((r.headers.get("content-type") || "").includes("text/html")) return r.text();
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Error(j.error?.message || t("err_net"));
+  if (!r.ok) throw problem(j.error);
   return j;
 }
 
@@ -65,7 +66,7 @@ async function send(file) {
     const { job_id } = await api("/api/payslip", f), t0 = Date.now();
     for (; ;) {
       const j = await api("/api/jobs/" + job_id);
-      if (j.state === "error") throw Error(j.error.message);
+      if (j.state === "error") throw problem(j.error);
       if (j.state === "done") { stage("checking"); take(j); break; }
       if (Date.now() - t0 > 25000) stage("reading", t("waking"));
       await new Promise(r => setTimeout(r, Date.now() - t0 < 2000 ? 200 : 900));
@@ -229,7 +230,7 @@ $("#order-file").addEventListener("change", async e => {
   try {
     const f = new FormData(); f.append("file", file); const { job_id } = await api("/api/order-page", f); let j;
     while ((j = await api("/api/jobs/" + job_id)).state === "reading") await new Promise(r => setTimeout(r, 900));
-    if (j.state === "error") throw Error(j.error.message);
+    if (j.state === "error") throw problem(j.error);
     out.innerHTML = j.rows.length ? `<div class="scroll"><table class="data"><thead><tr><th>${esc(t("o_row"))}</th><th>${esc(t("o_read"))}</th><th>${esc(t("p_total"))}</th><th>${esc(t("o_status"))}</th></tr></thead><tbody>${j.rows.map(r => `<tr><td>${esc(r.label)} ${esc(r.column)}</td><td>${esc(r.read[0])} + ${esc(r.read[1])} = ${esc(r.read[2])}</td><td>${r.value ? inr(r.value[2]) : ""}</td><td class="st-${esc(r.status)}">${esc(t("st_" + r.status))}</td></tr>`).join("")}</tbody></table></div>` : `<p class="flag">${esc(t("o_none"))}</p>`;
   } catch (x) { out.innerHTML = `<p class="flag" role="alert">${esc(x.message)}</p>`; }
 });

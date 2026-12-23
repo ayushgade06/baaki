@@ -6,6 +6,8 @@ Photograph a payslip. See what it still owes you, with the government order that
 
 Built for the Patram Innovision Hackathon by BharatGen, Track 4.
 
+> **Status, 23 December 2026:** the model has not been run on these documents yet. A fresh clone therefore has no rates and no results, and the app says so. See [PROGRESS.md](PROGRESS.md).
+
 ## The idea
 
 Wage orders are scanned tables, and a model can misread one digit in them without any sign that it did. But each rate is printed as a sum, `637 + 387 = 1024`, and the same allowance and rate are printed again elsewhere in the order. Baaki uses that redundancy:

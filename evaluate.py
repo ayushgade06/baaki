@@ -137,6 +137,48 @@ def slip_rows(split, dtype="bf16"):
     return out, reads
 
 
+def rupiah(s) -> str | None:
+    """CORD prints whole rupiah with either separator: 45.500, 45,500 and 45,500.00 are the same amount."""
+    s = re.sub(r"[.,]00?$", "", re.sub(r"[^\d.,]", "", str(s or "")))
+    return re.sub(r"\D", "", s) or None
+
+
+def cord():
+    got = [r for (i, p, _), r in patram.recorded().items() if i.startswith("cord/") and p == "CORD_JSON" and r.get("truth")]
+    if not got:
+        return None
+    totals = right = tp = printed = read = 0
+    for r in got:
+        js, t = payslip.parse_json(r["text"]) or {}, r["truth"]
+        if rupiah(t["total"]):
+            totals += 1
+            right += rupiah(js.get("total")) == rupiah(t["total"])
+        a = Counter(filter(None, map(rupiah, t["prices"])))
+        b = Counter(filter(None, (rupiah(x.get("price")) for x in js.get("items") or [] if isinstance(x, dict))))
+        tp, printed, read = tp + sum((a & b).values()), printed + sum(a.values()), read + sum(b.values())
+    return table("Public benchmark: CORD-v2 test receipts", ["", "Correct", "Out of", "Share"], [["Total amount", right, totals, pct(right / max(1, totals))],
+                 ["Item prices found", tp, printed, pct(tp / max(1, printed))], ["Item prices read that are printed", tp, read, pct(tp / max(1, read))]],
+                 f"{len(got)} receipts, whole numbers compared exactly. CORD-v2 by NAVER Clova, CC BY 4.0. Our own metric, so not comparable with published CORD scores.")
+
+
+GPU_HOUR = 0.74          # US dollars, Modal L4, listed price in December 2026
+
+
+def cost():
+    """Time to read a page once, and to read it the way Baaki does (page, captions, every row twice)."""
+    page, full = defaultdict(float), defaultdict(float)
+    for (i, p, q), r in patram.recorded().items():
+        if q == "bf16" and re.match(r"central-[^~]+$", i) and p in ("ORDER_TABLE", "ORDER_CAPTIONS", "ORDER_ROW"):
+            k = "/".join(i.split("/")[:2])
+            full[k] += r["seconds"]
+            page[k] += r["seconds"] if p == "ORDER_TABLE" else 0
+    if not page:
+        return None
+    row = lambda name, v: [name, f"{sum(v) / len(v):.1f}", f"{60 * len(v) / sum(v):.1f}", f"${sum(v) / len(v) / 3600 * GPU_HOUR * 1000:.2f}"]
+    return table("Cost of reading an order", ["", "Seconds a page", "Pages a minute", "Cost per 1,000 pages"], [row("One read", list(page.values())), row("Every check", [full[k] for k in page])],
+                 f"Times are from the GPU named above. Cost applies ${GPU_HOUR} an hour, the listed price of a Modal L4, to those times; an L4 itself was not timed unless it is named above. Idle time is not included.")
+
+
 NEEDED = ("paid_days", "basic", "da", "retaining_allowance", "overtime_hours", "overtime_pay")
 
 
@@ -204,9 +246,10 @@ def evaluate(split: str) -> dict:
               for k in ("blur", "lowres", "photocopy", "skew") if split == "test" and any(i[0].endswith("~" + k) for i in patram.recorded())]
     if stress:
         tables.append(table("Damaged copies of the October 2026 order", COLS, [line(k, r) for k, r in stress], "The damage is simulated."))
-    quant = [(q, [x for k in central for x in outcomes(k, runs[k], STAGES[-1][1], dtype=q)]) for q in ("int8", "nf4") if any(i[2] == q for i in patram.recorded())]
+    one = lambda q: [x for k in central for x in outcomes(k, runs[k], STAGES[-1][1], dtype=q, rows=False)]
+    quant = [(q, one(q)) for q in ("int8", "nf4") if any(i[2] == q for i in patram.recorded())]
     if quant:
-        tables.append(table("Smaller versions of the model", COLS, [line("bf16", [x for k in central for x in full[k]])] + [line(q, r) for q, r in quant]))
+        tables.append(table("Smaller versions of the model", COLS, [line("bf16", one("bf16"))] + [line(q, r) for q, r in quant], "Whole-page read only, without the row crops, for every size."))
     srows, reads = slip_rows(split)
     if srows:
         tables.append(table("Payslip fields", COLS, [line("Clean scans", [r for r in srows if not r["photo"]]), line("Simulated phone photos", [r for r in srows if r["photo"]])],
@@ -217,10 +260,14 @@ def evaluate(split: str) -> dict:
     if cs:
         tables.append(table("Photo to verdict, nobody correcting the reading", ["", "Count"], [["Cases", len(cs)], ["Verdict and amount both right", sum(c["ok"] for c in cs)],
                       ["Asked the person to confirm a value", sum(c["asked"] for c in cs)], ["Claimed more than is owed", sum(c["false_accusation"] for c in cs)]]))
-    bench = [json.loads(f.read_text()) for f in sorted((ROOT / "results/raw").glob("bench-*.json"))]
+    if c := cord():
+        tables.append(c)
+    bench = [json.loads(f.read_text()) for f in sorted((ROOT / "results/raw").glob("bench-*.json")) if "cord" not in f.name]
     if bench:
         tables.append(table("Speed and memory", ["", "GPU", "Peak GB", "Read", "Median s", "95th percentile s"],
                             [[b["dtype"], ", ".join(b["gpus"]), " + ".join(map(str, b["peak_gb"])), k, v["median"], v["p95"]] for b in bench for k, v in b["seconds"].items()]))
+    if c := cost():
+        tables.append(c)
     bad = [r for k in full for r in full[k] if r["result"] != "right"] + [x for _, r in stress for x in r if x["result"] == "wrong"] + [r for r in srows if r["result"] != "right"]
     bad.sort(key=lambda r: r["result"] != "wrong")
     tables.append(table("Failures, worst first", ["Where", "Printed", "Read as", "Outcome", "Why"], [[f"{r['order']} p{r['page']}, {r['key']}" if r["page"] else r["key"], *(" ".join(map(str, r[k] or ["nothing"])) for k in ("true", "read")),

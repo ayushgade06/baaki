@@ -48,9 +48,14 @@ if a.only:
     jobs = [j for j in jobs if re.search(a.only, j["id"] + "|" + j["prompt"])]
 if a.cord:
     from datasets import load_dataset
-    for i, row in enumerate(load_dataset("naver-clova-ix/cord-v2", split="test")):
-        if i < a.cord:
-            jobs.append(dict(id=f"cord/{i:03d}", image=row["image"].convert("RGB"), prompt="CORD_JSON"))
+    jobs = []
+    for i, row in enumerate(load_dataset("naver-clova-ix/cord-v2", split="test", revision="7f0115a4b758a71d6473b8d085751692da2fef98")):
+        if i < a.cord:                              # CC BY 4.0, NAVER Clova
+            g = json.loads(row["ground_truth"])["gt_parse"]
+            menu, total = g.get("menu") or [], g.get("total") or {}
+            menu, total = menu if isinstance(menu, list) else [menu], total[0] if isinstance(total, list) else total
+            truth = dict(total=total.get("total_price"), prices=[m.get("price") for m in menu if isinstance(m, dict)])
+            jobs.append(dict(id=f"cord/{i:03d}", image=row["image"].convert("RGB"), prompt="CORD_JSON", truth=truth))
 if a.limit:
     jobs = jobs[:a.limit]
 jobs = [j for j in jobs if (j["id"], j["prompt"]) not in done]
@@ -75,7 +80,7 @@ with out.open("a", encoding="utf-8") as f:
         s = time.time() - t
         times.setdefault(j["prompt"], []).append(s)
         f.write(json.dumps(dict(id=j["id"], prompt=j["prompt"], version=P.VERSION, revision=REV[:8], dtype=a.dtype,
-                                seconds=round(s, 2), tokens=tokens, text=text), ensure_ascii=False) + "\n")
+                                seconds=round(s, 2), tokens=tokens, text=text, **({"truth": j["truth"]} if "truth" in j else {})), ensure_ascii=False) + "\n")
         f.flush()
         if n < 6 or n % 100 == 0:
             print(f"[{n}] {j['id']} {j['prompt']} {s:.1f}s {tokens} tok\n{text[:700]}\n", flush=True)
@@ -83,5 +88,5 @@ bench = dict(dtype=a.dtype, gpus=[torch.cuda.get_device_name(i) for i in range(t
              peak_gb=[round(torch.cuda.max_memory_allocated(i) / 2**30, 2) for i in range(torch.cuda.device_count())],
              seconds={k: dict(n=len(v), median=round(statistics.median(v), 2), p95=round(sorted(v)[int(.95 * (len(v) - 1))], 2)) for k, v in times.items()},
              failures=failures, wall_s=round(time.time() - T0))
-(pathlib.Path(a.out) / f"bench-{a.dtype}.json").write_text(json.dumps(bench, indent=1))
+(pathlib.Path(a.out) / f"bench-{a.dtype}{'-cord' if a.cord else ''}.json").write_text(json.dumps(bench, indent=1))
 print(json.dumps(bench), flush=True)

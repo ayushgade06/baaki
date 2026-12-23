@@ -33,3 +33,18 @@ def test_no_readings_no_numbers(monkeypatch):
     monkeypatch.setattr(patram, "recorded", lambda: {})
     with pytest.raises(SystemExit, match="nothing to score"):
         E.evaluate("test")
+
+
+def test_receipt_amounts():
+    assert E.rupiah("Rp 45.500") == E.rupiah("45,500.00") == "45500" and E.rupiah(None) is None and E.rupiah("60.000") == "60000"
+
+
+def test_whole_report_runs_on_test_readings(monkeypatch):
+    text = fixture_readings.install(monkeypatch)
+    text["cord/000", "CORD_JSON", "bf16"] = dict(text='{"items": [{"name": "a", "price": "10.000"}], "total": "10,000"}', truth=dict(total="10.000", prices=["10,000"]))
+    for r in text.values():
+        r["seconds"] = 2.0
+    r = E.evaluate("test")
+    names = [t["title"] for t in r["tables"]]
+    assert "Public benchmark: CORD-v2 test receipts" in names and "Cost of reading an order" in names and all(len(x) == len(t["columns"]) for t in r["tables"] for x in t["rows"])
+    assert "# Results" in E.markdown(r)
