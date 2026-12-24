@@ -1,6 +1,6 @@
 # Evaluation and data
 
-**There are no accuracy results yet.** The first full Patram run is in progress, so `RESULTS.md` does not exist yet and the app says so on its Accuracy page.
+**There are no results for Patram's reading accuracy yet.** The first full run is in progress, so `RESULTS.md` does not exist yet and the app says so on its Accuracy page.
 
 ## Test data
 
@@ -19,6 +19,19 @@
 - The damaged order copies are simulated too.
 - The three simpler methods are scored kindly: they only need the right sum somewhere on the page.
 - Misses count. A row the model skips is reported as refused, not left out.
+
+## Break-a-digit test
+
+This tests Baaki's checks, not Patram's reading. It starts from the 104 hand-labelled rates of the October 2026 order and makes every possible one-digit mistake in each, 8,418 in all.
+
+| Evidence the checker may use | Put right | Refused | Wrong number used |
+|---|---:|---:|---:|
+| The printed sum alone | 0 | 8,418 | 0 |
+| The same rate printed elsewhere in the order | 8,370 | 48 | 0 |
+
+The result is the same without the second look at the row. Two limits: the other printings are taken as read correctly, and two mistakes that happen to cancel out in the same sum are not covered.
+
+Run it with `uv run python tools/break_test.py`. It takes a minute or two on a CPU.
 
 ## Producing the results
 
