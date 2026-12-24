@@ -26,7 +26,7 @@ The hard part is trusting a number read from a scan. A single misread digit coul
 
 **People.** [pending: one honest paragraph from real conversations, or say that none took place]
 
-**Next.** State orders, a checked Hindi and Marathi text, and a worker organisation to test it with.
+**Next.** State orders and a worker organisation to test it with.
 
 **Disclosure.** An AI coding assistant wrote code, drafted the translations, which a fluent speaker then checked, and typed the labels from page images before any model run. All payslips are made up. Damaged copies and half of the test photos are simulated.
 
