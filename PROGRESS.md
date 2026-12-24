@@ -1,18 +1,18 @@
 # Progress
 
-Last updated 23 December 2026.
+Last updated 24 December 2026.
 
 | Milestone | State | What is left |
 |---|---|---|
-| M0 Access | **Blocked** | Model terms accepted by the owner, and `HF_TOKEN` attached to the Kaggle notebook |
+| M0 Access | Done 24 December. Patram loads and reads on two T4 GPUs | - |
 | M1 Test sets and labels | Done, tag `labels-v1` | A second person to check them. Delhi is not labelled |
 | M2 Order reader | Code done | Confirm the parsers on real development readings |
 | M3 Decoder | Done and tested | Learn digit confusions from development readings |
-| M4 Payslip reader | Code done | Confirm on real development readings |
+| M4 Payslip reader | Code done, adjusted after the first real reading (the JSON read drops other allowances, the Markdown read keeps them) | Confirm on the other development slips |
 | M5 Wage engine | Done, 40 of 40 cases with true values | Lawyer's view on the point in `docs/LEGAL.md` |
 | M6 App | Done | Publish the real rate database |
 | M7 Marathi and languages | Text and Marathi parser written | Fluent speaker; parser has never seen a real reading; official August 2026 order |
-| M8 Evaluation | Script done and tested | The GPU run. No results exist |
+| M8 Evaluation | Script done and tested. Full GPU run started 24 December | Results, once it finishes |
 | M9 User sessions | Not started | Needs real people |
 | M10 Deployment | `modal_app.py` written, never run | Owner's approval for an account and its cost |
 | M11 Submission | Text and video script written | Results, video, submission |
