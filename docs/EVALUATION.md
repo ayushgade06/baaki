@@ -1,6 +1,6 @@
 # Evaluation and data
 
-**There are no accuracy results yet.** Patram has not been run on these documents, so `RESULTS.md` does not exist and the app says so on its Accuracy page.
+**There are no accuracy results yet.** The first full Patram run is in progress, so `RESULTS.md` does not exist yet and the app says so on its Accuracy page.
 
 ## Test data
 
