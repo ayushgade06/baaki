@@ -28,7 +28,7 @@ The hard part is trusting a number read from a scan. A single misread digit coul
 
 **Next.** State orders, a checked Hindi and Marathi text, and a worker organisation to test it with.
 
-**Disclosure.** An AI coding assistant wrote code, drafted the translations and typed the labels from page images before any model run. All payslips are made up. Damaged copies and half of the test photos are simulated.
+**Disclosure.** An AI coding assistant wrote code, drafted the translations, which a fluent speaker then checked, and typed the labels from page images before any model run. All payslips are made up. Damaged copies and half of the test photos are simulated.
 
 ## Demo walkthrough (about 90 seconds)
 
@@ -74,7 +74,7 @@ Take them again after the real readings are in. Until then the rates shown on a 
 - [ ] `git clone` on another computer reproduces `RESULTS.md`
 - [ ] Repository public, and the order crops judged fine to share
 - [ ] Hosted app opens on a phone when signed out
-- [ ] A fluent speaker has read the Hindi and Marathi text
+- [x] A fluent speaker, the project's author, has read the Hindi and Marathi text (24 December 2026)
 - [ ] Video under 3:00, write-up under 2 pages, no [pending] left
 - [ ] Every link opened while signed out
 - [ ] Submitted, confirmation saved

@@ -39,7 +39,7 @@ New photos need a GPU with about 16 GB for the weights. See [.env.example](.env.
 
 - Verdicts cover central-government workplaces from October 2025. Central orders are the only ones loaded for verdicts; Maharashtra and Delhi orders are used to test reading.
 - Piece-rate work and tax, PF and ESI are not checked.
-- Hindi and Marathi text was drafted with an AI assistant and has not been checked by a fluent speaker.
+- The Hindi and Marathi text was checked by a fluent speaker, the project's author.
 - This reads public documents. It is not legal advice.
 
 ## Privacy

@@ -11,7 +11,7 @@ Last updated 24 December 2026.
 | M4 Payslip reader | Code done, adjusted after the first real reading (the JSON read drops other allowances, the Markdown read keeps them) | Confirm on the other development slips |
 | M5 Wage engine | Done, 40 of 40 cases with true values | Lawyer's view on the point in `docs/LEGAL.md` |
 | M6 App | Done | Publish the real rate database |
-| M7 Marathi and languages | Text and Marathi parser written | Fluent speaker; parser has never seen a real reading; official August 2026 order |
+| M7 Marathi and languages | Text checked by a fluent speaker, the author. Marathi parser written | The parser has never seen a real reading; official August 2026 order |
 | M8 Evaluation | Script done and tested. Full GPU run started 24 December | Results, once it finishes |
 | M9 User sessions | Not started | Needs real people |
 | M10 Deployment | Site live at https://ayushgade23--baaki-web.us-east.modal.run without a GPU: samples and typed values only | Redeploy with the real rate database. Live photo reading is written but not deployed: Modal needs a payment card for the GPU |

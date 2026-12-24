@@ -1,5 +1,5 @@
 """Interface text in three languages -> static/text.json. Fixed strings, never machine-translated at runtime.
-Hindi and Marathi were drafted with an AI assistant and still need a fluent speaker's check (see README)."""
+Hindi and Marathi were checked by a fluent speaker, the project's author, on 24 December 2026."""
 import json, pathlib
 T = """
 tagline|Your payslip, checked against the law|आपकी वेतन पर्ची, कानून से मिलाकर देखी गई|तुमची वेतन पावती, कायद्याशी ताडून पाहिलेली
