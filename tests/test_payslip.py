@@ -49,3 +49,17 @@ def test_identity_is_scrubbed():
 def test_json_with_fences_and_trailing_comma():
     assert parse_json('```json\n{"basic": "10", "deductions": [],}\n```')["basic"] == "10"
     assert parse_json("no json here") is None
+
+
+def test_allowances_missing_from_the_json_read_come_from_the_markdown_read():
+    """Patram's real readings of slip/00 (development split), 24 December 2026."""
+    js = parse_json('```json\n{"is_wage_slip": true, "basic": "4,680.00", "da": "1,560.00", "other_earnings": [], "gross": "7,290.00", '
+                            '"deductions": [{"name": "PF", "amount": "748.00"}, {"name": "ESI", "amount": "54.00"}], '
+                            '"total_deductions": "802.00", "net": "6,488.00"}\n```')
+    md = "| | |\n|---|---|\n| 8. Basic | 4,680.00 |\n| 9. DA | 1,560.00 |\n| 10. Conveyance | 800.00 |\n| 11. Washing Allowance | %s |\n" \
+         "| Gross wages payable | 7,290.00 |\n| Deduction: PF | 748.00 |\n| Deduction: ESI | 54.00 |\n| Total deductions | 802.00 |\n| Net wages paid | 6,488.00 |"
+    s = reconcile(js, parse_md(md % "250.00"))
+    assert s.values["other_earnings"] == [{"name": "Conveyance", "amount": "800.00"}, {"name": "Washing Allowance", "amount": "250.00"}]
+    assert s.sums["earnings"] and s.confident["basic"] and s.confident["gross"]
+    s = reconcile(js, parse_md(md % "260.00"))      # does not add up: not used, and the person is asked
+    assert s.values["other_earnings"] == [] and not s.sums["earnings"] and not s.confident["basic"]

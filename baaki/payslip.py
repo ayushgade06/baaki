@@ -77,6 +77,7 @@ _LABELS = [
     ("paid_days", r"(paid|payable|worked|present|working)\s*days|days\s*(paid|worked|present|payable)|attendance"),
     ("basic", r"\bbasic\b|मूल"), ("da", r"\bd\.?\s?a\b\.?|dearness|\bvda\b|महंगाई"),
 ]
+_CUTS = r"deduct|\b(e?pf|esic?|lwf|tds)\b|provident|insurance|\btax\b|advance|loan|\bfine|recover|कटौ"
 
 
 def parse_md(text: str) -> dict:
@@ -89,6 +90,8 @@ def parse_md(text: str) -> dict:
                 name = next((k for k, p in _LABELS if re.search(p, a, re.I)), None)
                 if name and name not in out:
                     out[name] = b
+                elif not name and not re.search(_CUTS, a, re.I):
+                    out.setdefault("other", []).append({"name": re.sub(r"^\d+\.\s*", "", a)[:60], "amount": b})
     return out
 
 
@@ -113,11 +116,21 @@ def reconcile(js: dict | None, md: dict) -> Slip:
     s.values["other_earnings"], s.values["deductions"] = _items(js.get("other_earnings")), _items(js.get("deductions"))
 
     m = lambda k: money(s.values[k])
-    others = [money(x["amount"]) for x in s.values["other_earnings"]]
     cuts = [money(x["amount"]) for x in s.values["deductions"]]
-    earn = None
-    if m("basic") is not None and None not in others:
-        earn = m("basic") + sum((m(k) or Decimal(0) for k in ("da", "retaining_allowance", "overtime_pay")), Decimal(0)) + sum(others, Decimal(0))
+
+    def total(items):
+        others = [money(x["amount"]) for x in items]
+        if m("basic") is None or None in others:
+            return None
+        return m("basic") + sum((m(k) or Decimal(0) for k in ("da", "retaining_allowance", "overtime_pay")), Decimal(0)) + sum(others, Decimal(0))
+
+    # The JSON read often leaves other_earnings empty although the Markdown read lists them.
+    # Those lines are used only when they make the earnings add up to the printed gross.
+    cut_names = {x["name"].lower() for x in s.values["deductions"]}
+    extra = [x for x in md.get("other", []) if x["name"].lower() not in cut_names]
+    if extra and m("gross") is not None and total(s.values["other_earnings"]) != m("gross") == total(extra):
+        s.values["other_earnings"] = extra
+    earn = total(s.values["other_earnings"])
     ded = m("total_deductions") if m("total_deductions") is not None else (sum(cuts, Decimal(0)) if cuts and None not in cuts else None)
     s.sums["earnings"] = earn is not None and earn == m("gross")
     s.sums["net"] = None not in (m("gross"), m("net"), ded) and m("gross") - ded == m("net")
