@@ -56,12 +56,11 @@ def recorded() -> dict[tuple, dict]:
 
 def read(img: np.ndarray | None, prompt: str, id: str | None = None, dtype: str = "bf16") -> str:
     """Patram's raw text for one image and one named prompt. `id` finds a recorded reading. Greedy decoding."""
+    if id and (hit := recorded().get((id, prompt, dtype))):
+        return hit["text"]
     b = backend()
     if b == "cache":
-        hit = recorded().get((id, prompt, dtype))
-        if not hit:
-            raise ReaderUnavailable("no recorded reading for this image; start a GPU backend to read new pages")
-        return hit["text"]
+        raise ReaderUnavailable("no recorded reading for this image; start a GPU backend to read new pages")
     if b == "vllm":
         return _vllm(img, prompt)
     if b == "transformers":

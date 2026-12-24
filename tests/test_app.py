@@ -131,3 +131,12 @@ def test_fresh_clone_says_that_no_order_was_read(monkeypatch, tmp_path):
     assert 'data-orders="0"' in w.get("/").text and w.get("/healthz").json()["ok"] is False
     r = w.post("/api/check", json=GUARD)
     assert r.status_code == 503 and r.json()["error"]["code"] == "NO_ORDERS"
+
+
+def test_recorded_reading_is_used_before_waking_a_gpu(monkeypatch):
+    from baaki import patram
+    monkeypatch.setenv("BAAKI_BACKEND", "transformers")
+    monkeypatch.setattr(patram, "recorded", lambda: {("slip/demo", "SLIP_MD", "bf16"): {"text": "recorded"}})
+    monkeypatch.setattr(patram, "_transformers", lambda img, prompt: "live")
+    assert patram.read(None, "SLIP_MD", "slip/demo") == "recorded"
+    assert patram.read(None, "SLIP_MD") == "live"

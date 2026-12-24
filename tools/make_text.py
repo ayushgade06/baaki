@@ -12,6 +12,7 @@ lang|Language|भाषा|भाषा
 start|Check my payslip|मेरी पर्ची जाँचें|माझी पावती तपासा
 start_sample|Try a sample slip|नमूना पर्ची आज़माएँ|नमुना पावती वापरून पाहा
 privacy|Your slip is never saved. It is read in memory and gone within 15 minutes.|आपकी पर्ची कभी सहेजी नहीं जाती। वह केवल मेमोरी में पढ़ी जाती है और 15 मिनट में मिट जाती है।|तुमची पावती कधीच साठवली जात नाही. ती फक्त मेमरीमध्ये वाचली जाते आणि १५ मिनिटांत पुसली जाते.
+samples_note|Made-up slips. Patram read these earlier, so they open at once.|बनाई हुई पर्चियाँ। पत्रम इन्हें पहले पढ़ चुका है, इसलिए ये तुरंत खुलती हैं।|तयार केलेल्या पावत्या. पत्रमने त्या आधीच वाचल्या आहेत, म्हणून त्या लगेच उघडतात.
 synthetic|Synthetic sample, not a real person's slip|बनाया हुआ नमूना, किसी असली व्यक्ति की पर्ची नहीं|तयार केलेला नमुना, खऱ्या व्यक्तीची पावती नाही
 photo_h|Photograph the slip|पर्ची की फ़ोटो लें|पावतीचा फोटो घ्या
 photo_p|Lay it flat in good light and fill the frame. You can cover the name and bank number.|उसे अच्छी रोशनी में सीधा रखें और पूरा फ़्रेम भरें। नाम और बैंक नंबर ढक सकते हैं।|ती चांगल्या प्रकाशात सपाट ठेवा आणि पूर्ण चौकट भरा. नाव आणि बँक क्रमांक झाकू शकता.

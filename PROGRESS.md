@@ -14,7 +14,7 @@ Last updated 24 December 2026.
 | M7 Marathi and languages | Text and Marathi parser written | Fluent speaker; parser has never seen a real reading; official August 2026 order |
 | M8 Evaluation | Script done and tested. Full GPU run started 24 December | Results, once it finishes |
 | M9 User sessions | Not started | Needs real people |
-| M10 Deployment | `modal_app.py` written, never run | Owner's approval for an account and its cost |
+| M10 Deployment | Approved by the owner. `modal_app.py` loads but has not been deployed | A Modal account, signed in on this computer, then deploy and test |
 | M11 Submission | Text and video script written | Results, video, submission |
 
 ## Decisions
