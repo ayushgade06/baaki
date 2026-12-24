@@ -4,14 +4,14 @@ The L4 costs about $0.74 an hour while awake (price listed in December 2026).
 
   uvx modal token new                               (signs this computer in)
   uvx modal secret create huggingface HF_TOKEN=...  (your own token, terms accepted)
-  uvx modal deploy modal_app.py                     (set BAAKI_GPU=0 first to deploy the site without the GPU)
+  uvx modal deploy modal_app.py                     (site only; set BAAKI_GPU=1 to read new photos too)
 Modal needs a payment method before it runs an L4. Set a workspace budget in its dashboard first."""
 import os
 
 import modal
 
 MODEL, REV = "bharatgenai/Patram1.5-7B", "02bef1fe7f87ee19288aacca852a7314567e3d96"
-GPU = os.environ.get("BAAKI_GPU", "1")
+GPU = os.environ.get("BAAKI_GPU", "0")
 SECRET = modal.Secret.from_name("huggingface")
 
 

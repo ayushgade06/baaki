@@ -14,7 +14,7 @@ Last updated 24 December 2026.
 | M7 Marathi and languages | Text and Marathi parser written | Fluent speaker; parser has never seen a real reading; official August 2026 order |
 | M8 Evaluation | Script done and tested. Full GPU run started 24 December | Results, once it finishes |
 | M9 User sessions | Not started | Needs real people |
-| M10 Deployment | Approved by the owner. `modal_app.py` loads but has not been deployed | A Modal account, signed in on this computer, then deploy and test |
+| M10 Deployment | Site live at https://ayushgade23--baaki-web.us-east.modal.run without a GPU: samples and typed values only | Redeploy with the real rate database. Live photo reading is written but not deployed: Modal needs a payment card for the GPU |
 | M11 Submission | Text and video script written | Results, video, submission |
 
 ## Decisions
