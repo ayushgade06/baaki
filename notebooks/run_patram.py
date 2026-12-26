@@ -3,7 +3,7 @@
   python run_patram.py --bundle DIR --out DIR [--dtype bf16|int8|nf4] [--limit N] [--only REGEX] [--cord N]
 
 Needs HF_TOKEN with the model terms accepted. BF16 needs about 17 GB: one L4, or two T4s."""
-import argparse, importlib.util, json, os, pathlib, re, statistics, sys, time
+import argparse, importlib.util, json, os, pathlib, re, statistics, sys, time, traceback
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--bundle", required=True); ap.add_argument("--out", required=True)
@@ -15,14 +15,22 @@ T0 = time.time()
 
 import torch
 from PIL import Image
-from transformers import AutoModelForImageTextToText, AutoProcessor, BitsAndBytesConfig
+from transformers import AutoConfig, AutoModelForImageTextToText, AutoProcessor, BitsAndBytesConfig
 
 spec = importlib.util.spec_from_file_location("prompts", pathlib.Path(a.bundle) / "prompts.py")
 P = importlib.util.module_from_spec(spec); spec.loader.exec_module(P)
 MODEL, REV = "bharatgenai/Patram1.5-7B", "02bef1fe7f87ee19288aacca852a7314567e3d96"
 kw = dict(revision=REV, trust_remote_code=True, token=os.environ["HF_TOKEN"])
-quant = {"int8": BitsAndBytesConfig(load_in_8bit=True),
-         "nf4": BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16)}.get(a.dtype)
+quant = None
+if a.dtype != "bf16":
+    # Only the text layers are compressed. Compressing the image part too made the page itself be cast to int8, and every read failed.
+    with torch.device("meta"):
+        shell = AutoModelForImageTextToText.from_config(AutoConfig.from_pretrained(MODEL, **kw), trust_remote_code=True, code_revision=REV)
+    linear = [n for n, m in shell.named_modules() if isinstance(m, torch.nn.Linear)]
+    keep = [n for n in linear if not re.search(r"(^|\.)layers\.\d+\.", n) or re.search("vis|merger|project", n)]
+    print(len(linear), "linear layers,", len(keep), "kept in bf16, such as", keep[:3], keep[-2:], flush=True)
+    quant = BitsAndBytesConfig(load_in_8bit=True, llm_int8_skip_modules=keep) if a.dtype == "int8" else BitsAndBytesConfig(
+        load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16, llm_int8_skip_modules=keep)
 proc = AutoProcessor.from_pretrained(MODEL, **kw)
 model = AutoModelForImageTextToText.from_pretrained(MODEL, torch_dtype=torch.bfloat16, quantization_config=quant,
                                                     device_map={"": 0} if quant else "auto", **kw).eval()
@@ -73,6 +81,8 @@ with out.open("a", encoding="utf-8") as f:
             text, tokens = ask(img, P.PROMPTS[j["prompt"]], P.MAX_TOKENS[j["prompt"]])
         except Exception as e:                      # recorded as missing, never as an empty reading
             failures += 1
+            if failures == 1:
+                traceback.print_exc()
             print("FAILED", j["id"], j["prompt"], type(e).__name__, str(e)[:300], flush=True)
             torch.cuda.empty_cache()
             if failures > 5 and failures > n / 2:
