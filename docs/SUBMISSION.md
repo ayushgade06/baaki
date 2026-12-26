@@ -20,11 +20,11 @@ The hard part is trusting a number read from a scan. A single misread digit coul
 
 **Approach.** Patram reads the order page, then each ruled row twice at different sizes. A decoder uses the order's redundancy: basic + allowance = total, a separate allowance table, and the same rate printed again. In the October 2026 order the whole schedule appears in English and again in Hindi, which gives a second, independent printing. A broken sum alone never justifies a repair: changing one digit of `637 + 387 = 1024` leaves roughly 90 to 150 ways to make it add up again, depending on the digit. The payslip is read in two formats and used only where both agree. The model never decides the verdict; Python does, with each legal rule tested.
 
-**Results.** [pending: tables from RESULTS.md, with intervals, baselines, ablation, CORD-v2, speed, cost and quantisation]
+**Results.** Scored once, after the code was frozen. Central orders: 147 of 156 printed rates right, 0 wrong, 9 refused. All 104 different rates the app answers with from those two orders are right. Payslips: 273 of 320 fields right, 0 wrong, 47 left for the worker. Photo to verdict with nobody correcting: 23 of 40 fully right, 0 false accusations, and it asked in the other 17. Tesseract's better setting finds 74 of the 156. Every table is in RESULTS.md.
 
-**Failures.** [pending: at least five from RESULTS.md] Known limits: two misreads can cancel out and leave a sum that holds; stone-mine tables have no ruled lines, so they get a page read only; Maharashtra verdicts are off because the current order was not available.
+**Failures.** Every rate in the Marathi order is refused, because the model misreads its dense tables. A garbled Hindi heading and missing plus signs cost six rates that were read correctly. Without the checks, no central test rate was wrong either, so their value shows in the break-a-digit test. Two misreads can cancel out and leave a sum that holds. Stone-mine tables have no ruled lines, so they get a page read only.
 
-**People.** [pending: one honest paragraph from real conversations, or say that none took place]
+**People.** No worker has used it yet.
 
 **Next.** State orders and a worker organisation to test it with.
 
@@ -33,7 +33,7 @@ The hard part is trusting a number read from a scan. A single misread digit coul
 ## Demo walkthrough (about 90 seconds)
 
 1. Open the start page. The stamp on the sample slip is a live check, not a picture.
-2. Press **Try a sample slip**. Compare the values with the slip and press **Continue**.
+2. Press **Try a sample slip**. Only one of the two readings showed the paid days, so Baaki asks. Type 26 and press **Continue**.
 3. Choose **Central government site**, **Security guard, without a weapon**, and any Area A city such as Mumbai. Press **See the result**: ₹6,864.
 4. Press **Show me the law**. The line `637 + 387 = 1024` is marked on page 11.
 5. Press **Write the letter**. Switch to हिन्दी.
@@ -48,7 +48,7 @@ The hard part is trusting a number read from a scan. A single misread digit coul
 | 0:12 | Scroll the scanned order | "The rate is on page 11 of a 30-page scan." |
 | 0:35 | Steps 2 to 5 above, on a phone | One sentence a screen |
 | 1:20 | Break a digit | "One misread digit. More than ninety ways to fix the sum. The rest of the order allows only one." |
-| 1:55 | Accuracy page | [pending: say only what RESULTS.md says] |
+| 1:55 | Accuracy page | "On 156 printed rates kept aside for the test: 147 right, 9 refused, none wrong." |
 | 2:25 | "I am not sure" | "When a fact is missing, it says so." |
 | 2:45 | Start page | A user's words, only if they gave permission. Then the name |
 
@@ -70,9 +70,9 @@ Take them again after the real readings are in. Until then the rates shown on a 
 ## Checklist
 
 - [ ] Registered on HackerEarth
-- [ ] Patram run finished, `RESULTS.md` generated, `frozen-v1` tagged before the test run
+- [x] Patram run finished, `RESULTS.md` generated, `frozen-v1` tagged before the test run
 - [ ] `git clone` on another computer reproduces `RESULTS.md`
-- [ ] Repository public, and the order crops judged fine to share
+- [x] Repository public, and the order crops judged fine to share
 - [ ] Hosted app opens on a phone when signed out
 - [x] A fluent speaker, the project's author, has read the Hindi and Marathi text (24 December 2026)
 - [ ] Video under 3:00, write-up under 2 pages, no [pending] left
