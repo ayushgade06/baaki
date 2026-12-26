@@ -83,7 +83,18 @@ _CUTS = r"deduct|\b(e?pf|esic?|lwf|tds)\b|provident|insurance|\btax\b|advance|lo
 def parse_md(text: str) -> dict:
     """Label/amount pairs from the Markdown read. A row may hold an earning and a deduction side by side."""
     out: dict = {}
-    for ln in ascii_digits(text or "").splitlines():
+    lines, head = [], None
+    for ln in ascii_digits(text or "").splitlines():        # a wide slip: names in one row, amounts in the next
+        row = [c.strip(" *_:₹") for c in ln.strip().strip("|").split("|")]
+        if head and len(row) == len(head) and sum(money(c) is not None for c in row) >= 3:
+            lines += [f"{k} | {v}" for k, v in zip(head, row)]
+            continue
+        lines.append(ln)
+        if len(row) >= 4 and all(money(c) is None for c in row) and any(re.search("[^ :-]", c) for c in row):
+            head = row
+        elif re.search("[^ |:-]", ln):
+            head = None
+    for ln in lines:
         cells = [c.strip(" *_:₹") for c in re.split(r"\||\t|:\s", ln.strip().strip("|")) if c.strip(" *_:-")]
         for a, b in zip(cells, cells[1:]):
             if money(a) is None and money(b) is not None:
@@ -148,6 +159,8 @@ def reconcile(js: dict | None, md: dict) -> Slip:
             s.confident[k] = s.confident[k] or m(k) is None
     if not s.sums["net"]:
         s.confident["net"] = s.confident["total_deductions"] = False
+    elif s.confident["gross"] and s.confident["total_deductions"]:
+        s.confident["net"] = True               # read once, but gross minus deductions gives the same amount
     if m("overtime_hours") is None and m("overtime_pay") is None:
         s.confident["overtime_hours"] = True
     if not any(m(k) is not None for k in ("basic", "gross", "net")):

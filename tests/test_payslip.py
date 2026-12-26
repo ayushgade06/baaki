@@ -72,3 +72,11 @@ def test_printed_name_beats_the_slot_the_json_chose():
     s = p.reconcile(js, md)
     assert s.values["da"] is None and s.values["retaining_allowance"] is None and s.confident["da"] and s.sums["earnings"]
     assert {x["name"] for x in s.values["other_earnings"]} == {"Washing Allowance", "HRA"}
+
+
+def test_wide_slip_with_names_above_amounts():
+    from baaki import payslip as p
+    md = p.parse_md("| Designation | Paid days | Basic | DA | Gross | PF | Net |\n|---|---|---|---|---|---|---|\n| Guard | 26 | 18,700.00 | 9,340.00 | 28,040.00 | 40.00 | 28,000.00 |")
+    assert (md["paid_days"], md["basic"], md["da"], md["net"]) == ("26", "18,700.00", "9,340.00", "28,000.00") and "other" not in md
+    side = p.parse_md("| Earnings | Amount | Deductions | Amount |\n|---|---|---|---|\n| Basic | 7,748.00 | PF | 929.00 |")
+    assert side["basic"] == "7,748.00"
