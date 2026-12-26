@@ -59,6 +59,33 @@ def _areas(work: str, n: int) -> list[str]:
     return ["above", "below"][:n] if work == "mines" else ["A", "B", "C"][:n]
 
 
+# Every central order prints its employments in this order, in English and again in Hindi. The Hindi captions
+# often leave the employment out, so an unnamed table is placed by its shape and by what came before it.
+SCHEDULE = [("agriculture", "ABC"), ("mines", "depth"), ("construction", "ABC"), ("loading", "area"), ("sweeping", "area"),
+            ("watch_unarmed", "area"), ("watch_armed", "area")]
+
+
+def _shape(table: list[list[str]], data: list[o.Row]) -> str | None:
+    """How a table is laid out: categories by city class, categories by depth, or one row per city class."""
+    if sum(o.area(r.label) in ("A", "B", "C") for r in data) >= 2:
+        return "area"
+    if sum(o.category(r.label) is not None for r in data) >= 2:
+        heads = {o.area(c) for r in table[:3] for c in r[1:]}
+        return "depth" if heads & {"above", "below"} else "ABC" if heads & {"A", "B", "C"} else None
+    return None
+
+
+def _place(shape: str | None, last: str | None) -> str | None:
+    """The next employment in the schedule with this shape, only if nothing in between was skipped."""
+    names = [w for w, _ in SCHEDULE]
+    if shape is None or (last and last not in names):
+        return None
+    if last and dict(SCHEDULE)[last] == shape and shape != "area":
+        return last
+    i = names.index(last) + 1 if last else 0
+    return names[i] if i < len(names) and SCHEDULE[i][1] == shape else None
+
+
 def _crop_rows(base: str, t: int, nrows: int, again: bool, dtype: str) -> list[tuple[int, o.Row]]:
     out = []
     for r in range(nrows):
@@ -93,15 +120,19 @@ def central_cells(order: str, pages, geometry: dict, suffix: str = "", dtype: st
             caps = []
         ruled = geometry.get(base, [])
         rep.tables = len(tables)
+        page_work = None                                        # employment named or placed earlier on this page
         for k, table in enumerate(tables):
             data = o.data_rows(table)
-            work = (o.work(caps[k]) if k < len(caps) else None) or last_work
             if not data:
                 continue
+            work = o.work(caps[k]) if k < len(caps) else None
+            if not work:                                        # the caption names no employment
+                named = page_work and (page_work in ("stone_mines",) or dict(SCHEDULE).get(page_work) == _shape(table, data))
+                work = page_work if named else _place(_shape(table, data), last_work)
             if not work:
                 rep.unread.append(f"table {k + 1}: employment not identified")
                 continue
-            last_work = work
+            last_work = page_work = work
             crops, again = [], []
             if rows and len(ruled) == len(tables):
                 n = len(ruled[k]["rows"])
@@ -171,6 +202,10 @@ def maharashtra_cells(order: str, pages, geometry: dict, suffix: str = "", dtype
                         continue
                     if tr := triples([c.strip() for c in text.replace("\n", "|").strip("|").split("|")]):
                         reads[n][len(reads[n])] = (t, r, tr)
+        # This order has no separate allowance table, so a sum that holds is weak evidence. A row counts only when
+        # a row crop shows the same numbers, and only below the last break in the printed serial numbers.
+        serials = [whole(cells[0]) if cells else None for cells, _ in found]
+        safe = max((i for i in range(1, len(found)) if not serials[i] or not serials[i - 1] or int(serials[i]) - int(serials[i - 1]) not in (0, 1)), default=0)
         serial, idx = None, 0
         for i, (cells, tr) in enumerate(found):
             m = whole(cells[0]) if cells else None
@@ -182,6 +217,9 @@ def maharashtra_cells(order: str, pages, geometry: dict, suffix: str = "", dtype
             for z, v in enumerate(tr):
                 more = [a[2][z] if a and z < len(a[2]) else None for a in aligned]
                 key = (serial or f"p{p}?", str(idx), str(z + 1))
+                if i < safe or v not in more:
+                    v, more = (None, None, None), [None, None]
+                    rep.unread.append(f"row {i + 1}, zone {z + 1}: not confirmed by a second read")
                 t, r = aligned[0][:2] if aligned[0] else (-1, -1)
                 printed.append(Printed(key, p, t, r, z, len(tr), d.Cell(
                     "/".join(key), [v] + ([more[0]] if more[0] else []), group=f"{p}/{serial}", source=f"{base}/{i}/{z}", reread=more[1])))

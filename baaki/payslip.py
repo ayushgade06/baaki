@@ -102,7 +102,13 @@ def _items(v) -> list[dict]:
 
 
 def reconcile(js: dict | None, md: dict) -> Slip:
-    js = js or {}
+    js = dict(js or {})
+    # The JSON read sometimes files a washing or travel allowance under DA or retaining allowance, which would
+    # wrongly count towards the minimum wage. The Markdown read keeps the printed name, so the name wins.
+    for k in ("da", "retaining_allowance"):
+        a = money(js.get(k))
+        if a is not None and k not in md and any(money(x["amount"]) == a for x in md.get("other", [])):
+            js[k] = None
     s = Slip(is_slip=js.get("is_wage_slip") is not False)
     for k in AMOUNTS:
         a, b = money(js.get(k)), money(md.get(k))

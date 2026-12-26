@@ -63,3 +63,12 @@ def test_allowances_missing_from_the_json_read_come_from_the_markdown_read():
     assert s.sums["earnings"] and s.confident["basic"] and s.confident["gross"]
     s = reconcile(js, parse_md(md % "260.00"))      # does not add up: not used, and the person is asked
     assert s.values["other_earnings"] == [] and not s.sums["earnings"] and not s.confident["basic"]
+
+
+def test_printed_name_beats_the_slot_the_json_chose():
+    from baaki import payslip as p
+    js = dict(basic="7748", da="250", retaining_allowance="1000", overtime_pay="843", gross="9841", other_earnings=[])
+    md = p.parse_md("| Basic | 7748 |\n| Washing Allowance | 250 |\n| HRA | 1000 |\n| Overtime | 843 |\n| Gross Earnings | 9841 |")
+    s = p.reconcile(js, md)
+    assert s.values["da"] is None and s.values["retaining_allowance"] is None and s.confident["da"] and s.sums["earnings"]
+    assert {x["name"] for x in s.values["other_earnings"]} == {"Washing Allowance", "HRA"}

@@ -59,3 +59,9 @@ def test_labels_add_up_and_splits_do_not_mix():
     for r in rows:
         where.setdefault((r["order"], r["page"] if r["order"].startswith("maha") else 0), set()).add(r["split"])
     assert all(len(s) == 1 for s in where.values())
+
+
+def test_allowance_left_out_of_a_sum_stays_unread():
+    (t,) = o.parse_tables("<table><tr><td>A</td><td>637</td><td>+</td><td>= 981</td></tr></table>")
+    (row,) = o.data_rows(t)
+    assert row.sums == {"#0": ("637", None, "981")}

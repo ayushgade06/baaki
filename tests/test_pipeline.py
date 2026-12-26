@@ -36,3 +36,10 @@ def test_a_rate_nothing_can_settle_is_refused(monkeypatch, tmp_path):
     pipeline.publish(tmp_path / "x.sqlite")
     r = rows(tmp_path / "x.sqlite", "SELECT * FROM rates WHERE order_id=? AND work=? AND category=? AND area=?", k[0], *k[2:])[0]
     assert r["status"] == "UNREADABLE" and r["total"] is None and r["reason"]
+
+
+def test_unnamed_tables_follow_the_schedule_or_stay_unnamed():
+    from baaki.pipeline import _place
+    assert _place("ABC", None) == "agriculture" and _place("depth", "agriculture") == "mines"
+    assert _place("ABC", "mines") == "construction" and _place("area", "construction") == "loading"
+    assert _place("area", "mines") is None and _place("area", None) is None and _place(None, "mines") is None

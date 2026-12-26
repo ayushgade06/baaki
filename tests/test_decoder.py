@@ -82,3 +82,10 @@ def test_a_repeated_rate_never_outranks_a_simpler_fix():
     good = [Cell(f"g{i}", [(str(9000 + i), "8540", str(17540 + i))], group="g", source=f"r{i}") for i in range(4)]
     bad = Cell("b", [("9100", "8640", "17640")], group="g", source="rb", reread=("9100", "8540", "17640"))
     assert one(bad, good).value == (9100, 8540, 17640)      # not (9000, 8540, 17540), printed elsewhere but three edits away
+
+
+def test_missing_allowance_comes_only_from_its_own_table():
+    from baaki import decoder as d
+    ask = lambda table: d.decode([d.Cell("x", [("637", None, "981")], allowance_table=table)])[0]
+    assert ask(["344"]).value == (637, 344, 981) and "C2" in ask(["344"]).evidence
+    assert ask([]).value is None and ask(["314"]).value is None

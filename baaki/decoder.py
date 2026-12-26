@@ -109,11 +109,12 @@ def _decide(c: Cell, costs, tau, use, group_allowance, printed, require_reread) 
     before = next((r for r in c.reads if any(r)), None)
     d = Decision(c.key, UNREADABLE, before=before)
     seen = [{r[i] for r in c.reads if r[i] and r[i].isascii() and r[i].isdigit()} for i in range(3)]
+    table = {int(a) for a in c.allowance_table if a and a.isdigit()} if "C2" in use else set()
+    if seen[0] and seen[2] and not seen[1]:      # allowance left out of the sum: its own table may supply it
+        seen[1] = {str(a) for a in table}
     if not all(seen):
         d.reason = "a number could not be read"
         return d
-
-    table = {int(a) for a in c.allowance_table if a and a.isdigit()} if "C2" in use else set()
 
     def support(t: Triple) -> list[str]:
         out = []

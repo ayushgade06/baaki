@@ -268,6 +268,10 @@ def parse_row(cells: list[str], heads: list[str]) -> Row | None:
     if joined:
         row.sums["#0"] = joined
         return row
+    gap = re.fullmatch(r"\W*(\d[\d,]*)\s*\+\s*(?:\+\s*)?=\s*(\d[\d,]*)\W*", ascii_digits(" ".join(cells[1:])))
+    if gap:                                  # "637 | + | = 981": the allowance was left out, and stays unread
+        row.sums["#0"] = (whole(gap[1]), None, whole(gap[2]))
+        return row
     nums = [(i, whole(c)) for i, c in enumerate(cells) if i and whole(c)]
     if nums and not any(re.search(r"[+=]", c) for c in cells):
         for n, (i, v) in enumerate(nums):
