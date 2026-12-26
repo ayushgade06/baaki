@@ -260,7 +260,7 @@ def evaluate(split: str) -> dict:
     tables.append(table("Printed rates, by order", COLS, [line(k, r) for k, r in full.items()], "Refused includes rows the reading missed. Refused rates are never used in a verdict."))
     if pipeline.DB.exists():
         tables.append(table("Rates the app answers with", ["", "Different rates", "Right", "Wrong", "No answer"], served(central),
-                            "An order prints each rate more than once, mostly in English and again in Hindi. A row missed in one place is covered by the other."))
+                            "The October 2026 order prints its rates in English and again in Hindi, so a row missed in one place is covered by the other."))
     tables.append(table("What each check adds, central orders", COLS, [line(name, [x for k in central for x in outcomes(k, runs[k], use)]) for name, use in STAGES]))
     rows = []
     for k in central:

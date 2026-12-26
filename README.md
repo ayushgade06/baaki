@@ -16,7 +16,7 @@ Scored once, after the code was frozen (tag `frozen-v1`). Every table is in [RES
 | 320 payslip fields, 40 made-up slips | 273 | 0 | 47 |
 | 151 rates, Marathi order | 0 | 0 | 151 |
 
-Each order prints its rates in English and again in Hindi, so a row missed in one place is usually covered by the other. All 104 different rates the app answers with from these two orders are right.
+The October order prints its rates in English and again in Hindi, so a row missed in one place is covered by the other. All 104 different rates the app answers with from these two orders are right.
 
 From photo to verdict with nobody correcting the reading, 23 of 40 cases came out fully right and none claimed more than was owed. Marathi tables are too dense for the model today, and Baaki refuses all of them.
 

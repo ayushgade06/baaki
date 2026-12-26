@@ -21,7 +21,7 @@ Refused includes rows the reading missed. Refused rates are never used in a verd
 | October 2026 order | 52 | 52 | 0 | 0 |
 | April 2026 order | 52 | 52 | 0 | 0 |
 
-An order prints each rate more than once, mostly in English and again in Hindi. A row missed in one place is covered by the other.
+The October 2026 order prints its rates in English and again in Hindi, so a row missed in one place is covered by the other.
 
 ## What each check adds, central orders
 
