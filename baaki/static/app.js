@@ -103,7 +103,7 @@ function take(j) {
 }
 
 /* ---------- confirm ---------- */
-const FIELDS = [["period"], ["paid_days", 0, 31], ["basic", 0, 1e6], ["da", 0, 1e6], ["retaining_allowance", 0, 1e6], ["other_earnings", 0, 1e6], ["overtime_hours", 0, 300], ["overtime_pay", 0, 1e6], ["total_deductions", 0, 1e6]];
+const FIELDS = [["period"], ["paid_days", .5, 31], ["basic", 1, 1e6], ["da", 0, 1e6], ["retaining_allowance", 0, 1e6], ["other_earnings", 0, 1e6], ["overtime_hours", 0, 300], ["overtime_pay", 0, 1e6], ["total_deductions", 0, 1e6]];
 // A retaining allowance is rare, so it is only listed when the slip has one.
 const fields = () => FIELDS.filter(([k]) => k !== "retaining_allowance" || S.values[k] || k in S.doubt);
 function drawConfirm() {
@@ -123,11 +123,11 @@ $("#fields").addEventListener("submit", e => {
   e.preventDefault();
   for (const [k, a, b] of fields()) {
     const i = $("#f-" + k), v = S.values[k] = k === "period" ? (toMonth(i.value) || (/^20\d\d-(0[1-9]|1[0-2])$/.test(i.value) ? i.value : "")) : num(i.value);
-    // Blank days or basic are allowed: the answer is then "cannot tell", with the reason.
+    // Blank days or basic are allowed when nothing was read there: the answer is then "cannot tell", with the reason.
     const bad = k === "period" ? !v : v !== "" && !(/^\d+(\.\d+)?$/.test(v) && +v >= a && +v <= b);
     // An unread amount must be answered: a blank would count as nothing paid and overstate the gap.
-    const unread = v === "" && k in S.doubt && !["period", "paid_days", "basic"].includes(k);
-    if (bad || unread) { i.closest(".field").classList.add("bad"); $("#field-err").textContent = unread ? t("fill_doubt") : k === "period" ? t("need_month") : t("bad_number", { a, b: Number(b).toLocaleString("en-IN") }); return i.focus(); }
+    const unread = v === "" && k in S.doubt && k !== "period" && (S.doubt[k] || !["paid_days", "basic"].includes(k));
+    if (bad || unread) { i.closest(".field").classList.add("bad"); $("#field-err").textContent = unread ? t(["paid_days", "basic"].includes(k) ? "doubt" : "fill_doubt") : k === "period" ? t("need_month") : t("bad_number", { a, b: Number(b).toLocaleString("en-IN") }); return i.focus(); }
   }
   S.options = null; go("questions");
 });

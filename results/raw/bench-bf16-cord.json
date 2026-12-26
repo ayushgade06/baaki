@@ -1,0 +1,20 @@
+{
+ "dtype": "bf16",
+ "gpus": [
+  "Tesla T4",
+  "Tesla T4"
+ ],
+ "peak_gb": [
+  10.12,
+  10.88
+ ],
+ "seconds": {
+  "CORD_JSON": {
+   "n": 93,
+   "median": 25.97,
+   "p95": 40.82
+  }
+ },
+ "failures": 0,
+ "wall_s": 2529
+}

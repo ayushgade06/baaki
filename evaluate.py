@@ -6,7 +6,7 @@
 
 It never fills a gap: without recorded readings it stops and writes nothing."""
 from __future__ import annotations
-import argparse, json, pathlib, random, re, shutil, subprocess, sys, tempfile
+import argparse, json, pathlib, random, re, sys
 from collections import Counter, defaultdict
 from decimal import Decimal as D
 
@@ -101,6 +101,19 @@ def baseline(order, pages, text_of) -> list | None:
     return [total, found, extra, pct(found / total)]
 
 
+def served(orders) -> list[list]:
+    """The rates the app answers with: one per job and area, after its printings in the order are combined."""
+    import sqlite3
+    con, out = sqlite3.connect(pipeline.DB), []
+    for k in orders:
+        true = {(r["work"], r["category"], r["area"]): (r["basic"], r["allowance"], r["total"]) for r in labels(k)}
+        got = {tuple(x[:3]): x[3:] for x in con.execute("SELECT work, category, area, basic, allowance, total FROM rates WHERE order_id=? AND status!='UNREADABLE'", [k])}
+        right = sum(got.get(key) == v for key, v in true.items())
+        out.append([k, len(true), right, len(got) - right, len(set(true) - set(got))])
+    con.close()
+    return out
+
+
 def plain(order):
     def f(p):
         r = patram.recorded().get((f"{order}/p{p}/raw", "PLAIN", "bf16"))
@@ -117,13 +130,11 @@ def pdf_text(order):
     return lambda p: doc[p - 1].get_text()
 
 
-def tesseract(order):
-    import cv2
-    def f(p):
-        with tempfile.TemporaryDirectory() as t:
-            cv2.imwrite(f"{t}/p.png", o.render(str(ROOT / f"data/orders/pdf/{order}.pdf"), p)[:, :, ::-1])
-            return subprocess.run(["tesseract", f"{t}/p.png", "-", "--psm", "6"], capture_output=True, text=True, encoding="utf-8", timeout=120).stdout
-    return f if shutil.which("tesseract") and (ROOT / f"data/orders/pdf/{order}.pdf").exists() else None
+def tesseract(order, lang):
+    """Recorded by notebooks/baaki-tesseract.py on the same page images Patram gets."""
+    f = ROOT / "results/raw/tesseract.json"
+    got = {x["id"]: x["text"] for x in json.loads(f.read_text(encoding="utf-8")) if x["lang"] == lang} if f.exists() else {}
+    return (lambda p: got.get(f"{order}/p{p}/raw")) if got else None
 
 
 def slip_rows(split, dtype="bf16"):
@@ -221,7 +232,19 @@ def fit():
 
 
 def table(title, columns, rows, note=""):
-    return dict(title=title, columns=columns, rows=[[str(c) for c in r] for r in rows], note=note)
+    return dict(title=title, columns=columns, rows=[[plainly(c) for c in r] for r in rows], note=note)
+
+
+NAMES = {"central-2025-10": "October 2025 order", "central-2026-04": "April 2026 order", "central-2026-10": "October 2026 order", "maharashtra-2025-01": "Maharashtra order, Marathi",
+         "None None None": "not used", "watch_unarmed any": "guard without arms, area", "watch_armed any": "guard with arms, area", "sweeping any": "sweeping, area", "loading any": "loading, area"}
+
+
+def plainly(cell) -> str:
+    """Internal ids as a reader would say them. Changes words only, never a number."""
+    s = str(cell)
+    for k, v in NAMES.items():
+        s = s.replace(k, v)
+    return re.sub(r"(?<=[a-z])_(?=[a-z0-9])", " ", s)
 
 
 COLS = ["", "Cells", "Right", "Wrong", "Refused", "Wrong among used", "95% interval", "Cells used"]
@@ -235,17 +258,20 @@ def evaluate(split: str) -> dict:
     tables, full = [], {k: outcomes(k, v, STAGES[-1][1]) for k, v in runs.items()}
     central = [k for k in runs if k.startswith("central")]
     tables.append(table("Printed rates, by order", COLS, [line(k, r) for k, r in full.items()], "Refused includes rows the reading missed. Refused rates are never used in a verdict."))
+    if pipeline.DB.exists():
+        tables.append(table("Rates the app answers with", ["", "Different rates", "Right", "Wrong", "No answer"], served(central),
+                            "An order prints each rate more than once, mostly in English and again in Hindi. A row missed in one place is covered by the other."))
     tables.append(table("What each check adds, central orders", COLS, [line(name, [x for k in central for x in outcomes(k, runs[k], use)]) for name, use in STAGES]))
     rows = []
     for k in central:
         pages = sorted({r["page"] for r in labels(k)})
-        for name, f in (("Text already inside the PDF", pdf_text(k)), ("Tesseract", tesseract(k)), ("Patram, plain request", plain(k))):
+        for name, f in (("Text already inside the PDF", pdf_text(k)), ("Tesseract, English", tesseract(k, "eng")), ("Tesseract, Hindi and English", tesseract(k, "hin+eng")), ("Patram, plain request", plain(k))):
             b = baseline(k, pages, f) if f else None
-            rows.append([f"{name}, {k}", *(b or ["not run"] * 4)])
+            if b:                                               # a method that was not run gets no row
+                rows.append([f"{name}, {k}", *b])
         n = rates(full[k])[0]
         rows.append([f"Baaki, {k}", len(full[k]), n["right"], n["wrong"], pct(n["right"] / len(full[k]))])
-    tables.append(table("Against simpler ways to read the order", ["", "Printed sums", "Found", "Not on the page", "Found, share"], rows, "The first three only have to print the right sum somewhere on the page. Baaki must also put it in the right row. "
-                        "The first needs the PDFs from tools/get_orders.py; the second also needs Tesseract installed."))
+    tables.append(table("Against simpler ways to read the order", ["", "Printed sums", "Found", "Not on the page", "Found, share"], rows, "The simpler ways only have to print the right sum somewhere on the page. Baaki must also put it in the right row."))
     stress = [(k, [x for x in outcomes("central-2026-10", RUNS["test"]["central-2026-10"], STAGES[-1][1], "~" + k, pages=STRESS)])
               for k in ("blur", "lowres", "photocopy", "skew") if split == "test" and any(i[0].endswith("~" + k) for i in patram.recorded())]
     if stress:

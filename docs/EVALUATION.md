@@ -1,6 +1,10 @@
 # Evaluation and data
 
-**There are no results for Patram's reading accuracy yet.** The first full run is in progress, so `RESULTS.md` does not exist yet and the app says so on its Accuracy page.
+The results are in [RESULTS.md](../RESULTS.md). They come from recorded readings in `results/raw/`, so anyone can rebuild them without a GPU.
+
+**How the test was kept fair.** The parsers were adjusted on development pages only: 62 of 104 development rates were right with the first version and 102 at the freeze. The code was then tagged `frozen-v1` and the test pages were scored once. After that, only the wording of the tables and the simpler methods they are compared with have changed. No reading rule has.
+
+**What the checks did.** On the central test pages Patram's readings had no wrong rate even without the checks, and the checks refused two rates that were right. Their value shows in the break-a-digit test below, not in these pages.
 
 ## Test data
 
@@ -38,7 +42,7 @@ Run it with `uv run python tools/break_test.py`. It takes a minute or two on a C
 1. Accept the terms at [the model page](https://huggingface.co/bharatgenai/Patram1.5-7B).
 2. Open the Kaggle notebook `notebooks/baaki-patram.ipynb`, attach the secret `HF_TOKEN`, choose the T4 x2 accelerator, and run all.
 3. Copy its `readings-*.jsonl` and `bench-*.json` into `results/raw/`.
-4. Then, on any computer:
+4. Then, on any computer (the freeze has already happened, so this only rebuilds the tables):
 
 ```sh
 uv run python evaluate.py --split dev      # adjust parsers on development pages only

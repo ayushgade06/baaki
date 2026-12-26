@@ -1,0 +1,40 @@
+{
+ "dtype": "bf16",
+ "gpus": [
+  "Tesla T4",
+  "Tesla T4"
+ ],
+ "peak_gb": [
+  10.39,
+  11.12
+ ],
+ "seconds": {
+  "SLIP_JSON": {
+   "n": 60,
+   "median": 50.22,
+   "p95": 58.07
+  },
+  "SLIP_MD": {
+   "n": 60,
+   "median": 39.98,
+   "p95": 46.88
+  },
+  "ORDER_TABLE": {
+   "n": 68,
+   "median": 75.73,
+   "p95": 560.37
+  },
+  "ORDER_CAPTIONS": {
+   "n": 68,
+   "median": 38.78,
+   "p95": 77.27
+  },
+  "ORDER_ROW": {
+   "n": 1046,
+   "median": 6.43,
+   "p95": 20.9
+  }
+ },
+ "failures": 0,
+ "wall_s": 27017
+}

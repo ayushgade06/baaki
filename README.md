@@ -6,7 +6,19 @@ Photograph a payslip. See what it still owes you, with the government order that
 
 Built for the Patram Innovision Hackathon by BharatGen, Track 4.
 
-> **Status, 24 December 2026:** the first full run of the model on these documents is in progress, and no results are published yet. A fresh clone therefore has no rates and no results, and the app says so. See [PROGRESS.md](PROGRESS.md).
+## Results
+
+Scored once, after the code was frozen (tag `frozen-v1`). Every table is in [RESULTS.md](RESULTS.md).
+
+| Test | Right | Wrong but used | Refused |
+|---|---:|---:|---:|
+| 156 printed rates, two central orders | 147 | 0 | 9 |
+| 320 payslip fields, 40 made-up slips | 273 | 0 | 47 |
+| 151 rates, Marathi order | 0 | 0 | 151 |
+
+Each order prints its rates in English and again in Hindi, so a row missed in one place is usually covered by the other. All 104 different rates the app answers with from these two orders are right.
+
+From photo to verdict with nobody correcting the reading, 23 of 40 cases came out fully right and none claimed more than was owed. Marathi tables are too dense for the model today, and Baaki refuses all of them.
 
 ## The idea
 
