@@ -48,3 +48,10 @@ def test_whole_report_runs_on_test_readings(monkeypatch):
     names = [t["title"] for t in r["tables"]]
     assert "Public benchmark: CORD-v2 test receipts" in names and "Cost of reading an order" in names and all(len(x) == len(t["columns"]) for t in r["tables"] for x in t["rows"])
     assert "# Results" in E.markdown(r)
+
+
+def test_simpler_methods_get_credit_for_table_cells():
+    from collections import Counter
+    true = Counter({(637, 387, 1024): 1})
+    assert E.seen(true, "637 + 387 = 1024") == E.seen(true, "<td>637</td><td>387</td><td>1024</td>") == 1
+    assert E.seen(true, "<td>687</td><td>387</td><td>1024</td>") == E.seen(true, "637 12 387 1024") == E.seen(true, "637 387 10245") == 0

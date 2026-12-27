@@ -84,6 +84,13 @@ def sums_in(text: str) -> Counter:
     return Counter(tuple(int(x) for x in m) for m in SUM_RE.findall(ascii_digits(text)))
 
 
+def seen(true: Counter, text: str) -> int:
+    """How many true sums the text shows, written as a sum or as three numbers side by side in a table row."""
+    text, sums = ascii_digits(text), sums_in(text)
+    side = lambda t: len(re.findall(r"(?<!\d){}\D{{1,60}}{}\D{{1,60}}{}(?!\d)".format(*t), text))
+    return sum(min(n, max(sums[t], side(t))) for t, n in true.items())
+
+
 def baseline(order, pages, text_of) -> list | None:
     """A page of plain text has no cells, so it is scored kindly: is each true sum anywhere on its page?"""
     found = total = extra = 0
@@ -95,7 +102,7 @@ def baseline(order, pages, text_of) -> list | None:
         if text is None:
             return None
         got = sums_in(text)
-        found += sum((true & got).values())
+        found += seen(true, text)
         extra += sum((got - true).values())
         total += sum(true.values())
     return [total, found, extra, pct(found / total)]
@@ -175,22 +182,28 @@ def cord():
                  f"{len(got)} receipts, whole numbers compared exactly. CORD-v2 by NAVER Clova, CC BY 4.0. Our own metric, so not comparable with published CORD scores.")
 
 
-GPU_HOUR = 0.74          # US dollars, Modal L4, listed price in December 2026
+GPU_HOUR = 0.54          # US dollars for one T4 on Modal, listed price in December 2026
 
 
 def cost():
-    """Time to read a page once, and to read it the way Baaki does (page, captions, every row twice)."""
+    """Time to read a page once, to read it the way Baaki does (page, captions, every row twice), and with a smaller model."""
     page, full = defaultdict(float), defaultdict(float)
+    small = {"int8": [], "nf4": []}
     for (i, p, q), r in patram.recorded().items():
-        if q == "bf16" and re.match(r"central-[^~]+$", i) and p in ("ORDER_TABLE", "ORDER_CAPTIONS", "ORDER_ROW"):
+        if not re.match(r"central-[^~]+$", i):
+            continue
+        if q == "bf16" and p in ("ORDER_TABLE", "ORDER_CAPTIONS", "ORDER_ROW"):
             k = "/".join(i.split("/")[:2])
             full[k] += r["seconds"]
             page[k] += r["seconds"] if p == "ORDER_TABLE" else 0
+        elif q in small and p == "ORDER_TABLE":
+            small[q].append(r["seconds"])
     if not page:
         return None
-    row = lambda name, v: [name, f"{sum(v) / len(v):.1f}", f"{60 * len(v) / sum(v):.1f}", f"${sum(v) / len(v) / 3600 * GPU_HOUR * 1000:.2f}"]
-    return table("Cost of reading an order", ["", "Seconds a page", "Pages a minute", "Cost per 1,000 pages"], [row("One read", list(page.values())), row("Every check", [full[k] for k in page])],
-                 f"Times are from the GPU named above. Cost applies ${GPU_HOUR} an hour, the listed price of a Modal L4, to those times; an L4 itself was not timed unless it is named above. Idle time is not included.")
+    row = lambda name, gpus, v: [name, f"{gpus} x T4", f"{sum(v) / len(v):.1f}", f"{60 * len(v) / sum(v):.1f}", f"${sum(v) / len(v) / 3600 * GPU_HOUR * gpus * 1000:.2f}"]
+    return table("Cost of reading an order", ["", "GPU", "Seconds a page", "Pages a minute", "Cost per 1,000 pages"],
+                 [row("bf16, one read", 2, list(page.values())), row("bf16, every check", 2, [full[k] for k in page])] + [row(f"{q}, one read", 1, v) for q, v in small.items() if v],
+                 f"Measured times at ${GPU_HOUR} an hour for each T4, Modal's listed price. The reading itself ran on Kaggle. Loading and idle time are not included. The smaller models were timed on the 45 test pages.")
 
 
 NEEDED = ("paid_days", "basic", "da", "retaining_allowance", "overtime_hours", "overtime_pay")
@@ -271,15 +284,15 @@ def evaluate(split: str) -> dict:
                 rows.append([f"{name}, {k}", *b])
         n = rates(full[k])[0]
         rows.append([f"Baaki, {k}", len(full[k]), n["right"], n["wrong"], pct(n["right"] / len(full[k]))])
-    tables.append(table("Against simpler ways to read the order", ["", "Printed sums", "Found", "Not on the page", "Found, share"], rows, "The simpler ways only have to print the right sum somewhere on the page. Baaki must also put it in the right row."))
-    stress = [(k, [x for x in outcomes("central-2026-10", RUNS["test"]["central-2026-10"], STAGES[-1][1], "~" + k, pages=STRESS)])
+    tables.append(table("Against simpler ways to read the order", ["", "Printed sums", "Found", "Not on the page", "Found, share"], rows, "The simpler ways only have to show the right three numbers together somewhere on the page, as a sum or in neighbouring cells. Baaki must also put them in the right row. Not on the page counts written-out sums only."))
+    stress = [(k, [x for x in outcomes("central-2026-10", RUNS["test"]["central-2026-10"], STAGES[-1][1], "~" + k, rows=False, pages=STRESS)])
               for k in ("blur", "lowres", "photocopy", "skew") if split == "test" and any(i[0].endswith("~" + k) for i in patram.recorded())]
     if stress:
-        tables.append(table("Damaged copies of the October 2026 order", COLS, [line(k, r) for k, r in stress], "The damage is simulated."))
+        tables.append(table("Damaged copies of the October 2026 order", COLS, [line(k, r) for k, r in stress], "The damage is simulated. Whole-page read only, without the row crops. The captions above the tables come from the clean copy."))
     one = lambda q: [x for k in central for x in outcomes(k, runs[k], STAGES[-1][1], dtype=q, rows=False)]
     quant = [(q, one(q)) for q in ("int8", "nf4") if any(i[2] == q for i in patram.recorded())]
     if quant:
-        tables.append(table("Smaller versions of the model", COLS, [line("bf16", one("bf16"))] + [line(q, r) for q, r in quant], "Whole-page read only, without the row crops, for every size."))
+        tables.append(table("Smaller versions of the model", COLS, [line("bf16", one("bf16"))] + [line(q, r) for q, r in quant], "Whole-page read only, without the row crops, for every size. The captions above the tables come from the bf16 model in every row."))
     srows, reads = slip_rows(split)
     if srows:
         tables.append(table("Payslip fields", COLS, [line("Clean scans", [r for r in srows if not r["photo"]]), line("Simulated phone photos", [r for r in srows if r["photo"]])],

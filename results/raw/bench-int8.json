@@ -1,0 +1,18 @@
+{
+ "dtype": "int8",
+ "gpus": [
+  "Tesla T4"
+ ],
+ "peak_gb": [
+  12.44
+ ],
+ "seconds": {
+  "ORDER_TABLE": {
+   "n": 45,
+   "median": 61.96,
+   "p95": 159.24
+  }
+ },
+ "failures": 0,
+ "wall_s": 3726
+}

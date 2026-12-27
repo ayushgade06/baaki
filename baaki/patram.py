@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 from functools import lru_cache
 
 import cv2
@@ -107,12 +108,17 @@ def _vllm(img, prompt) -> str:
 def load(dtype: str = os.environ.get("PATRAM_DTYPE", "bf16")):
     """Weights are gated: accept the terms on the model page and set HF_TOKEN."""
     import torch
-    from transformers import AutoModelForImageTextToText, AutoProcessor, BitsAndBytesConfig
+    from transformers import AutoConfig, AutoModelForImageTextToText, AutoProcessor, BitsAndBytesConfig
     if not (os.environ.get("HF_TOKEN") or pathlib.Path("~/.cache/huggingface/token").expanduser().exists()):
         raise ReaderUnavailable("HF_TOKEN is not set. Accept the terms at https://huggingface.co/" + MODEL)
     kw = dict(revision=REVISION, trust_remote_code=True)
-    quant = {"int8": BitsAndBytesConfig(load_in_8bit=True),
-             "nf4": BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16)}.get(dtype)
+    quant = None
+    if dtype != "bf16":                     # as in notebooks/run_patram.py: only the text layers are compressed, never the image part
+        with torch.device("meta"):
+            shell = AutoModelForImageTextToText.from_config(AutoConfig.from_pretrained(MODEL, **kw), trust_remote_code=True, code_revision=REVISION)
+        keep = [n for n, m in shell.named_modules() if isinstance(m, torch.nn.Linear) and (not re.search(r"(^|\.)layers\.\d+\.", n) or re.search("vis|merger|project", n))]
+        quant = {"int8": BitsAndBytesConfig(load_in_8bit=True, llm_int8_skip_modules=keep),
+                 "nf4": BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16, llm_int8_skip_modules=keep)}[dtype]
     model = AutoModelForImageTextToText.from_pretrained(MODEL, dtype=torch.bfloat16, device_map="auto", quantization_config=quant, **kw)
     return model.eval(), AutoProcessor.from_pretrained(MODEL, **kw)
 

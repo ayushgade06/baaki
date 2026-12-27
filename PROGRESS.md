@@ -1,6 +1,6 @@
 # Progress
 
-Last updated 26 December 2026.
+Last updated 27 December 2026.
 
 | Milestone | State | What is left |
 |---|---|---|
@@ -12,7 +12,7 @@ Last updated 26 December 2026.
 | M5 Wage engine | Done, 40 of 40 cases with true values | Lawyer's view on the point in `docs/LEGAL.md` |
 | M6 App | Done, with the real rate database: all 156 rates proven | - |
 | M7 Marathi and languages | Text checked by a fluent speaker. The Marathi order is refused in full: the model misreads its dense tables | Official August 2026 order |
-| M8 Evaluation | Scored once after tag `frozen-v1` | Plain-prompt, damaged-copy and smaller-model comparisons need a second GPU run |
+| M8 Evaluation | Scored once after tag `frozen-v1`. Plain-prompt, damaged-copy and smaller-model comparisons added 27 December | - |
 | M9 User sessions | Not started | Needs real people |
 | M10 Deployment | Site live at https://ayushgade23--baaki-web.us-east.modal.run without a GPU: samples and typed values only | Redeploy with the real rate database. Live photo reading is written but not deployed: Modal needs a payment card for the GPU |
 | M11 Submission | Results in the write-up | Video, submission |

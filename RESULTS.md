@@ -38,16 +38,39 @@ The October 2026 order prints its rates in English and again in Hindi, so a row 
 
 |  | Printed sums | Found | Not on the page | Found, share |
 |---|---|---|---|---|
-| Text already inside the PDF, October 2026 order | 104 | 88 | 0 | 84.6% |
-| Tesseract, English, October 2026 order | 104 | 29 | 2 | 27.9% |
+| Text already inside the PDF, October 2026 order | 104 | 99 | 0 | 95.2% |
+| Tesseract, English, October 2026 order | 104 | 38 | 2 | 36.5% |
 | Tesseract, Hindi and English, October 2026 order | 104 | 13 | 18 | 12.5% |
+| Patram, plain request, October 2026 order | 104 | 104 | 0 | 100.0% |
 | Baaki, October 2026 order | 104 | 95 | 0 | 91.3% |
-| Text already inside the PDF, April 2026 order | 52 | 22 | 1 | 42.3% |
-| Tesseract, English, April 2026 order | 52 | 45 | 1 | 86.5% |
+| Text already inside the PDF, April 2026 order | 52 | 36 | 1 | 69.2% |
+| Tesseract, English, April 2026 order | 52 | 49 | 1 | 94.2% |
 | Tesseract, Hindi and English, April 2026 order | 52 | 15 | 17 | 28.8% |
+| Patram, plain request, April 2026 order | 52 | 52 | 0 | 100.0% |
 | Baaki, April 2026 order | 52 | 52 | 0 | 100.0% |
 
-The simpler ways only have to print the right sum somewhere on the page. Baaki must also put it in the right row.
+The simpler ways only have to show the right three numbers together somewhere on the page, as a sum or in neighbouring cells. Baaki must also put them in the right row. Not on the page counts written-out sums only.
+
+## Damaged copies of the October 2026 order
+
+|  | Cells | Right | Wrong | Refused | Wrong among used | 95% interval | Cells used |
+|---|---|---|---|---|---|---|---|
+| blur | 88 | 66 | 0 | 22 | 0.0% | 0% to 4.5% (rule of three) | 75.0% |
+| lowres | 88 | 79 | 0 | 9 | 0.0% | 0% to 3.8% (rule of three) | 89.8% |
+| photocopy | 88 | 55 | 0 | 33 | 0.0% | 0% to 5.5% (rule of three) | 62.5% |
+| skew | 88 | 85 | 0 | 3 | 0.0% | 0% to 3.5% (rule of three) | 96.6% |
+
+The damage is simulated. Whole-page read only, without the row crops. The captions above the tables come from the clean copy.
+
+## Smaller versions of the model
+
+|  | Cells | Right | Wrong | Refused | Wrong among used | 95% interval | Cells used |
+|---|---|---|---|---|---|---|---|
+| bf16 | 156 | 149 | 0 | 7 | 0.0% | 0% to 2.0% (rule of three) | 95.5% |
+| int8 | 156 | 149 | 0 | 7 | 0.0% | 0% to 2.0% (rule of three) | 95.5% |
+| nf4 | 156 | 146 | 0 | 10 | 0.0% | 0% to 2.1% (rule of three) | 93.6% |
+
+Whole-page read only, without the row crops, for every size. The captions above the tables come from the bf16 model in every row.
 
 ## Payslip fields
 
@@ -81,11 +104,11 @@ All slips are made up. Refused fields are shown empty and the person is asked.
 
 |  | Correct | Out of | Share |
 |---|---|---|---|
-| Total amount | 86 | 88 | 97.7% |
-| Item prices found | 227 | 230 | 98.7% |
-| Item prices read that are printed | 227 | 243 | 93.4% |
+| Total amount | 92 | 95 | 96.8% |
+| Item prices found | 242 | 245 | 98.8% |
+| Item prices read that are printed | 242 | 265 | 91.3% |
 
-93 receipts, whole numbers compared exactly. CORD-v2 by NAVER Clova, CC BY 4.0. Our own metric, so not comparable with published CORD scores.
+100 receipts, whole numbers compared exactly. CORD-v2 by NAVER Clova, CC BY 4.0. Our own metric, so not comparable with published CORD scores.
 
 ## Speed and memory
 
@@ -96,17 +119,21 @@ All slips are made up. Refused fields are shown empty and the person is asked.
 | bf16 | Tesla T4, Tesla T4 | 10.39 + 11.12 | ORDER_TABLE | 75.73 | 560.37 |
 | bf16 | Tesla T4, Tesla T4 | 10.39 + 11.12 | ORDER_CAPTIONS | 38.78 | 77.27 |
 | bf16 | Tesla T4, Tesla T4 | 10.39 + 11.12 | ORDER_ROW | 6.43 | 20.9 |
+| int8 | Tesla T4 | 12.44 | ORDER_TABLE | 61.96 | 159.24 |
+| nf4 | Tesla T4 | 9.8 | ORDER_TABLE | 72.99 | 163.05 |
 
 
 
 ## Cost of reading an order
 
-|  | Seconds a page | Pages a minute | Cost per 1,000 pages |
-|---|---|---|---|
-| One read | 80.5 | 0.7 | $16.55 |
-| Every check | 256.4 | 0.2 | $52.71 |
+|  | GPU | Seconds a page | Pages a minute | Cost per 1,000 pages |
+|---|---|---|---|---|
+| bf16, one read | 2 x T4 | 80.5 | 0.7 | $24.15 |
+| bf16, every check | 2 x T4 | 256.4 | 0.2 | $76.94 |
+| int8, one read | 1 x T4 | 78.7 | 0.8 | $11.81 |
+| nf4, one read | 1 x T4 | 90.4 | 0.7 | $13.55 |
 
-Times are from the GPU named above. Cost applies $0.74 an hour, the listed price of a Modal L4, to those times; an L4 itself was not timed unless it is named above. Idle time is not included.
+Measured times at $0.54 an hour for each T4, Modal's listed price. The reading itself ran on Kaggle. Loading and idle time are not included. The smaller models were timed on the 45 test pages.
 
 ## Failures, worst first
 

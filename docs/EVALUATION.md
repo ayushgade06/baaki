@@ -6,6 +6,10 @@ The results are in [RESULTS.md](../RESULTS.md). They come from recorded readings
 
 **What the checks did.** On the central test pages Patram's readings had no wrong rate even without the checks, and the checks refused two rates that were right. Their value shows in the break-a-digit test below, not in these pages.
 
+**The second run.** The plain prompt, the damaged copies and the smaller models were read after the test was scored, on the same pages and with the same reading rules. In these too, no rate was wrong with or without the checks: on a bad copy Patram leaves rows out rather than misreading them.
+
+**A change to the comparison.** The simpler methods first got credit only for a sum written out as `637 + 387 = 1024`. A plain Patram request often puts the three numbers in neighbouring table cells instead, so they now count too, for every method. That raised the plain request from 96 to 156, the hidden PDF text from 110 to 135 and Tesseract from 74 to 87. Baaki's own score did not change.
+
 ## Test data
 
 | Set | Size | Split |
@@ -21,7 +25,7 @@ The results are in [RESULTS.md](../RESULTS.md). They come from recorded readings
 - An AI assistant typed the labels from the page images before any model run. Every labelled sum adds up, but no second person has checked them.
 - The payslips are made up. Half of the test slips imitate a phone photo in software. None is a real print photographed by hand.
 - The damaged order copies are simulated too.
-- The three simpler methods are scored kindly: they only need the right sum somewhere on the page.
+- The simpler methods are scored kindly: they only need the right three numbers together somewhere on the page.
 - Misses count. A row the model skips is reported as refused, not left out.
 
 ## Break-a-digit test

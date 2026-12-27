@@ -20,6 +20,8 @@ The October order prints its rates in English and again in Hindi, so a row misse
 
 From photo to verdict with nobody correcting the reading, 23 of 40 cases came out fully right and none claimed more than was owed. Marathi tables are too dense for the model today, and Baaki refuses all of them.
 
+Compressed to 8-bit, Patram read as many rates right in one pass as at full size (149 of 156), on one T4 instead of two. That halves the cost of a page. No damaged copy or smaller model gave a wrong rate; they lost rows instead. [RESULTS.md](RESULTS.md) has every table.
+
 ## The idea
 
 Wage orders are scanned tables, and a model can misread one digit in them without any sign that it did. But each rate is printed as a sum, `637 + 387 = 1024`, and the same allowance and rate are printed again elsewhere in the order. Baaki uses that redundancy:

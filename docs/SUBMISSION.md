@@ -20,7 +20,7 @@ The hard part is trusting a number read from a scan. A single misread digit coul
 
 **Approach.** Patram reads the order page, then each ruled row twice at different sizes. A decoder uses the order's redundancy: basic + allowance = total, a separate allowance table, and the same rate printed again. In the October 2026 order the whole schedule appears in English and again in Hindi, which gives a second, independent printing. A broken sum alone never justifies a repair: changing one digit of `637 + 387 = 1024` leaves roughly 90 to 150 ways to make it add up again, depending on the digit. The payslip is read in two formats and used only where both agree. The model never decides the verdict; Python does, with each legal rule tested.
 
-**Results.** Scored once, after the code was frozen. Central orders: 147 of 156 printed rates right, 0 wrong, 9 refused. All 104 different rates the app answers with from those two orders are right. Payslips: 273 of 320 fields right, 0 wrong, 47 left for the worker. Photo to verdict with nobody correcting: 23 of 40 fully right, 0 false accusations, and it asked in the other 17. Tesseract's better setting finds 74 of the 156. Every table is in RESULTS.md.
+**Results.** Scored once, after the code was frozen. Central orders: 147 of 156 printed rates right, 0 wrong, 9 refused. All 104 different rates the app answers with from those two orders are right. Payslips: 273 of 320 fields right, 0 wrong, 47 left for the worker. Photo to verdict with nobody correcting: 23 of 40 fully right, 0 false accusations, and it asked in the other 17. The 8-bit model reads the same 149 of 156 in a single page read as the full one, on one T4 instead of two. Every table is in RESULTS.md.
 
 **Failures.** Every rate in the Marathi order is refused, because the model misreads its dense tables. A garbled Hindi heading and missing plus signs cost six rates that were read correctly. Without the checks, no central test rate was wrong either, so their value shows in the break-a-digit test. Two misreads can cancel out and leave a sum that holds. Stone-mine tables have no ruled lines, so they get a page read only.
 
@@ -69,7 +69,7 @@ Take them again after the real readings are in. Until then the rates shown on a 
 
 ## Checklist
 
-- [ ] Registered on HackerEarth
+- [x] Registered on HackerEarth
 - [x] Patram run finished, `RESULTS.md` generated, `frozen-v1` tagged before the test run
 - [ ] `git clone` on another computer reproduces `RESULTS.md`
 - [x] Repository public, and the order crops judged fine to share
