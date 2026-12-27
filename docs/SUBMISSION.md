@@ -1,8 +1,10 @@
 # Submission pack
 
-Closes **28 December 2026, 11:59 PM IST** on HackerEarth. Aim to submit by 6 PM. Only the account owner can submit.
+Closes **28 December 2026, 11:59 PM IST** on HackerEarth. Only the account owner can submit.
 
-Anything marked **[pending]** needs a measured result. Do not send it with a guess.
+- Live app: https://ayushgade23--baaki-web.us-east.modal.run
+- Video (2:34): https://youtu.be/X3j9VOtqvRw
+- Results: [RESULTS.md](../RESULTS.md)
 
 ## Name and tagline
 
@@ -40,41 +42,14 @@ The hard part is trusting a number read from a scan. A single misread digit coul
 6. Open **Break a digit** and change any digit. Then untick the box to see the decoder refuse.
 7. Go back, and answer **I am not sure** to the first question. It says it cannot tell.
 
-## Video, under 3 minutes
-
-| Time | Picture | Words |
-|---|---|---|
-| 0:00 | Sample slip, stamp lands | "This payslip is short by 6,864 rupees. Here is the order that says so." |
-| 0:12 | Scroll the scanned order | "The rate is on page 11 of a 30-page scan." |
-| 0:35 | Steps 2 to 5 above, on a phone | One sentence a screen |
-| 1:20 | Break a digit | "One misread digit. More than ninety ways to fix the sum. The rest of the order allows only one." |
-| 1:55 | Accuracy page | "On 156 printed rates kept aside for the test: 147 right, 9 refused, none wrong." |
-| 2:25 | "I am not sure" | "When a fact is missing, it says so." |
-| 2:45 | Start page | A user's words, only if they gave permission. Then the name |
-
-Add captions. Watch once with the sound off.
-
-## Screenshots
-
-- [ ] Start page with the stamp, desktop
-- [ ] Result, phone
-- [ ] The marked line in the order, desktop
-- [ ] Break a digit, repaired and refused
-- [ ] An unread value being asked for, phone
-- [ ] "We cannot tell"
-- [ ] The letter in Hindi or Marathi
-- [ ] Accuracy page with real numbers
-
-Take them again after the real readings are in. Until then the rates shown on a development machine come from test readings, not from Patram.
-
 ## Checklist
 
 - [x] Registered on HackerEarth
 - [x] Patram run finished, `RESULTS.md` generated, `frozen-v1` tagged before the test run
-- [ ] `git clone` on another computer reproduces `RESULTS.md`
+- [x] A fresh clone of the public repository reproduces `RESULTS.md`
 - [x] Repository public, and the order crops judged fine to share
 - [ ] Hosted app opens on a phone when signed out
 - [x] A fluent speaker, the project's author, has read the Hindi and Marathi text (24 December 2026)
-- [ ] Video under 3:00, write-up under 2 pages, no [pending] left
-- [ ] Every link opened while signed out
+- [x] Video under 3:00, write-up 2 pages
+- [x] Every link opened while signed out
 - [ ] Submitted, confirmation saved
